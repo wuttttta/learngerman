@@ -88,47 +88,117 @@ const PINYIN = [
 
 // practice words by sound: { id, en, zh, words: [German, English, 中文] }
 const ABC_PRACTICE = [
+  { id: "len", en: "long vs short", zh: "长音和短音", words: [
+    ["der Staat", "state", "国家"], ["die Stadt", "city", "城市"], ["das Beet", "flower bed", "花坛"], ["das Bett", "bed", "床"],
+    ["die Miete", "rent", "房租"], ["die Mitte", "middle", "中间"], ["der Ofen", "oven", "烤箱"], ["offen", "open", "开着的"],
+    ["der Schal", "scarf", "围巾"], ["der Schall", "sound", "声音"], ["die Höhle", "cave", "山洞"], ["die Hölle", "hell", "地狱"],
+    ["fühlen", "to feel", "感觉"], ["füllen", "to fill", "填满"], ["das Mus", "purée", "果泥"], ["muss", "must", "必须"]] },
   { id: "uml", en: "ä ö ü", zh: "变元音", words: [
-    ["das Mädchen", "girl", "女孩"], ["der Käse", "cheese", "奶酪"], ["schön", "beautiful", "美丽"], ["das Brötchen", "bread roll", "小面包"],
-    ["der Löffel", "spoon", "勺子"], ["müde", "tired", "累"], ["die Tür", "door", "门"], ["das Frühstück", "breakfast", "早餐"],
-    ["grün", "green", "绿色"], ["fünf", "five", "五"]] },
-  { id: "ch", en: "ch", zh: "", words: [
-    ["ich", "I", "我"], ["die Milch", "milk", "牛奶"], ["die Küche", "kitchen", "厨房"], ["sprechen", "to speak", "说"],
+    ["das Mädchen", "girl", "女孩"], ["der Käse", "cheese", "奶酪"], ["spät", "late", "晚"], ["der Bär", "bear", "熊"],
+    ["ähnlich", "similar", "相似"], ["schön", "beautiful", "美丽"], ["das Brötchen", "bread roll", "小面包"], ["der Löffel", "spoon", "勺子"],
+    ["hören", "to hear", "听"], ["zwölf", "twelve", "十二"], ["müde", "tired", "累"], ["die Tür", "door", "门"],
+    ["das Frühstück", "breakfast", "早餐"], ["grün", "green", "绿色"], ["fünf", "five", "五"], ["die Brücke", "bridge", "桥"],
+    ["üben", "to practise", "练习"]] },
+  { id: "eie", en: "ei · ie", zh: "", words: [
+    ["drei", "three", "三"], ["die Zeit", "time", "时间"], ["der Wein", "wine", "葡萄酒"], ["klein", "small", "小"],
+    ["schreiben", "to write", "写"], ["weiß", "white", "白色"], ["mein", "my", "我的"], ["vier", "four", "四"],
+    ["der Brief", "letter", "信"], ["die Liebe", "love", "爱"], ["spielen", "to play", "玩"], ["wieder", "again", "再、又"],
+    ["die Wiese", "meadow", "草地"], ["Wien", "Vienna", "维也纳"], ["sieben", "seven", "七"]] },
+  { id: "aeu", en: "au · eu · äu", zh: "", words: [
+    ["das Haus", "house", "房子"], ["die Frau", "woman", "女士"], ["auch", "also", "也"], ["kaufen", "to buy", "买"],
+    ["blau", "blue", "蓝色"], ["der Baum", "tree", "树"], ["heute", "today", "今天"], ["neu", "new", "新"],
+    ["der Freund", "friend", "朋友"], ["teuer", "expensive", "贵"], ["Deutsch", "German", "德语"], ["die Leute", "people", "人们"],
+    ["der Läufer", "runner", "跑步者"], ["träumen", "to dream", "做梦"]] },
+  { id: "ach", en: "ch (ach)", zh: "喉音 ch", words: [
     ["das Buch", "book", "书"], ["die Nacht", "night", "夜晚"], ["acht", "eight", "八"], ["der Kuchen", "cake", "蛋糕"],
-    ["lachen", "to laugh", "笑"], ["der Bauch", "belly", "肚子"]] },
-  { id: "sch", en: "sch · sp · st", zh: "", words: [
+    ["lachen", "to laugh", "笑"], ["der Bauch", "belly", "肚子"], ["kochen", "to cook", "做饭"], ["der Koch", "cook", "厨师"],
+    ["noch", "still", "还"], ["die Woche", "week", "星期"], ["suchen", "to look for", "找"], ["das Dach", "roof", "屋顶"],
+    ["die Sprache", "language", "语言"]] },
+  { id: "ich", en: "ch (ich) · -ig", zh: "轻 ch", words: [
+    ["ich", "I", "我"], ["nicht", "not", "不"], ["die Milch", "milk", "牛奶"], ["die Küche", "kitchen", "厨房"],
+    ["sprechen", "to speak", "说"], ["leicht", "easy, light", "容易；轻"], ["das Licht", "light", "光"], ["die Kirche", "church", "教堂"],
+    ["durch", "through", "穿过"], ["manchmal", "sometimes", "有时"], ["der König", "king", "国王"], ["richtig", "right, correct", "正确"],
+    ["wichtig", "important", "重要"], ["billig", "cheap", "便宜"], ["zwanzig", "twenty", "二十"], ["ruhig", "quiet", "安静"]] },
+  { id: "sch", en: "sch · tsch", zh: "", words: [
     ["die Schule", "school", "学校"], ["der Tisch", "table", "桌子"], ["schnell", "fast", "快"], ["der Schuh", "shoe", "鞋"],
-    ["spielen", "to play", "玩"], ["der Sport", "sport", "运动"], ["die Stadt", "city", "城市"], ["der Stuhl", "chair", "椅子"],
-    ["die Straße", "street", "街道"], ["verstehen", "to understand", "理解"]] },
-  { id: "vow", en: "ei · ie · eu · au", zh: "复合元音", words: [
-    ["drei", "three", "三"], ["die Zeit", "time", "时间"], ["der Wein", "wine", "葡萄酒"], ["vier", "four", "四"],
-    ["der Brief", "letter", "信"], ["die Liebe", "love", "爱"], ["heute", "today", "今天"], ["der Freund", "friend", "朋友"],
-    ["der Läufer", "runner", "跑步者"], ["die Frau", "woman", "女士"], ["das Haus", "house", "房子"], ["das Auge", "eye", "眼睛"]] },
-  { id: "z", en: "z · tz · pf", zh: "", words: [
-    ["zehn", "ten", "十"], ["der Zug", "train", "火车"], ["das Zimmer", "room", "房间"], ["die Katze", "cat", "猫"],
-    ["jetzt", "now", "现在"], ["der Platz", "seat, square", "位置；广场"], ["der Apfel", "apple", "苹果"], ["der Kopf", "head", "头"],
-    ["das Pferd", "horse", "马"]] },
-  { id: "wv", en: "w · v · j · s", zh: "", words: [
-    ["das Wasser", "water", "水"], ["die Welt", "world", "世界"], ["der Vater", "father", "父亲"], ["viel", "a lot", "多"],
-    ["das Jahr", "year", "年"], ["der Junge", "boy", "男孩"], ["die Sonne", "sun", "太阳"], ["sieben", "seven", "七"],
-    ["die Suppe", "soup", "汤"], ["die Vase", "vase", "花瓶"]] },
+    ["schwer", "heavy, difficult", "重；难"], ["die Tasche", "bag", "包"], ["waschen", "to wash", "洗"], ["das Schwein", "pig", "猪"],
+    ["der Fisch", "fish", "鱼"], ["die Flasche", "bottle", "瓶子"], ["der Mensch", "person", "人"], ["tschüss", "bye", "再见"]] },
+  { id: "spst", en: "sp · st", zh: "", words: [
+    ["das Spiel", "game", "游戏"], ["spazieren", "to go for a walk", "散步"], ["der Spiegel", "mirror", "镜子"], ["springen", "to jump", "跳"],
+    ["der Sport", "sport", "运动"], ["der Stuhl", "chair", "椅子"], ["die Straße", "street", "街道"], ["stehen", "to stand", "站"],
+    ["der Stern", "star", "星星"], ["verstehen", "to understand", "理解"], ["der Bleistift", "pencil", "铅笔"],
+    ["das Fenster", "window (st = s + t here)", "窗户（这里 st 读 s + t）"], ["die Wurst", "sausage (s + t)", "香肠（读 s + t）"],
+    ["die Knospe", "bud (s + p)", "花苞（读 s + p）"]] },
+  { id: "s", en: "s · ss · ß", zh: "", words: [
+    ["die Sonne", "sun", "太阳"], ["sagen", "to say", "说"], ["die Suppe", "soup", "汤"], ["die Hose", "trousers", "裤子"],
+    ["lesen", "to read", "读"], ["das Glas", "glass", "玻璃杯"], ["essen", "to eat", "吃"], ["das Wasser", "water", "水"],
+    ["der Fluss", "river", "河"], ["groß", "big", "大"], ["heiß", "hot", "热"], ["der Fuß", "foot", "脚"], ["süß", "sweet", "甜"]] },
+  { id: "z", en: "z · tz · -tion", zh: "", words: [
+    ["zehn", "ten", "十"], ["zwei", "two", "二"], ["der Zug", "train", "火车"], ["das Zimmer", "room", "房间"],
+    ["der Zucker", "sugar", "糖"], ["die Katze", "cat", "猫"], ["jetzt", "now", "现在"], ["der Platz", "seat, square", "座位；广场"],
+    ["die Pizza", "pizza", "披萨"], ["das Herz", "heart", "心"], ["nachts", "at night", "夜里"], ["die Station", "station", "车站"],
+    ["die Information", "information", "信息"]] },
+  { id: "wvf", en: "w · v · pf · ph", zh: "", words: [
+    ["die Welt", "world", "世界"], ["wohnen", "to live (somewhere)", "住"], ["warum", "why", "为什么"], ["der Wein", "wine", "葡萄酒"],
+    ["der Vater", "father", "父亲"], ["viel", "a lot", "多"], ["der Vogel", "bird", "鸟"], ["die Vase", "vase", "花瓶"],
+    ["das Video", "video", "视频"], ["der Apfel", "apple", "苹果"], ["der Kopf", "head", "头"], ["das Pferd", "horse", "马"],
+    ["die Physik", "physics", "物理"], ["das Foto", "photo", "照片"]] },
+  { id: "jqx", en: "j · y · qu · x", zh: "", words: [
+    ["das Jahr", "year", "年"], ["jung", "young", "年轻"], ["der Januar", "January", "一月"], ["die Jacke", "jacket", "夹克"],
+    ["der Typ", "guy", "家伙"], ["das Handy", "mobile phone", "手机"], ["bequem", "comfortable", "舒服"], ["die Qualität", "quality", "质量"],
+    ["das Taxi", "taxi", "出租车"], ["die Hexe", "witch", "女巫"], ["sechs", "six", "六"], ["wachsen", "to grow", "生长"],
+    ["links", "left", "左边"]] },
   { id: "r", en: "r · -er", zh: "", words: [
     ["rot", "red", "红色"], ["der Regen", "rain", "雨"], ["das Brot", "bread", "面包"], ["die Reise", "trip", "旅行"],
-    ["der Bruder", "brother", "兄弟"], ["das Wetter", "weather", "天气"], ["der Lehrer", "teacher", "老师"], ["die Uhr", "clock", "钟表"],
-    ["hier", "here", "这里"], ["der Winter", "winter", "冬天"]] },
-  { id: "end", en: "word endings", zh: "词尾变音", words: [
-    ["gelb", "yellow", "黄色"], ["der Hund", "dog", "狗"], ["der Tag", "day", "天"], ["der Berg", "mountain", "山"],
-    ["das Kind", "child", "孩子"], ["der König", "king", "国王"], ["zwanzig", "twenty", "二十"], ["richtig", "right, correct", "正确"],
-    ["ruhig", "quiet", "安静"], ["das Glas", "glass", "玻璃杯"]] },
+    ["fahren", "to drive, to go", "开车；乘车"], ["warm", "warm", "温暖"], ["der Bruder", "brother", "兄弟"], ["das Wetter", "weather", "天气"],
+    ["der Lehrer", "teacher", "老师"], ["immer", "always", "总是"], ["die Uhr", "clock", "钟表"], ["hier", "here", "这里"],
+    ["das Ohr", "ear", "耳朵"], ["der Winter", "winter", "冬天"]] },
+  { id: "h", en: "h (spoken or silent)", zh: "h 读或不读", words: [
+    ["hallo", "hello", "你好"], ["die Hand", "hand", "手"], ["helfen", "to help", "帮助"], ["woher", "where from", "从哪里"],
+    ["sehen", "to see", "看见"], ["gehen", "to go", "去"], ["die Zahl", "number", "数字"], ["der Sohn", "son", "儿子"],
+    ["das Huhn", "chicken", "鸡"], ["das Theater", "theatre", "剧院"], ["das Thema", "topic", "主题"], ["der Rhein", "the Rhine", "莱茵河"]] },
+  { id: "end", en: "b d g at the end", zh: "词尾清化", words: [
+    ["gelb", "yellow", "黄色"], ["das Lob", "praise", "表扬"], ["der Urlaub", "holiday", "假期"], ["lebt", "lives", "生活（第三人称）"],
+    ["der Hund", "dog", "狗"], ["das Kind", "child", "孩子"], ["das Geld", "money", "钱"], ["und", "and", "和"],
+    ["der Tag", "day", "天"], ["der Berg", "mountain", "山"], ["der Weg", "way", "路"], ["sagt", "says", "说（第三人称）"],
+    ["aktiv", "active", "积极"]] },
+  { id: "ng", en: "ng · nk", zh: "", words: [
+    ["singen", "to sing", "唱歌"], ["lang", "long", "长"], ["die Zeitung", "newspaper", "报纸"], ["der Hunger", "hunger", "饥饿"],
+    ["der Finger", "finger", "手指"], ["der Ring", "ring", "戒指"], ["danke", "thank you", "谢谢"], ["trinken", "to drink", "喝"],
+    ["die Bank", "bank, bench", "银行；长凳"], ["krank", "ill", "生病"], ["der Schrank", "cupboard", "柜子"], ["denken", "to think", "想"]] },
+  { id: "e", en: "weak e · -en", zh: "轻读的 e", words: [
+    ["bitte", "please", "请"], ["die Tante", "aunt", "阿姨"], ["die Blume", "flower", "花"], ["die Lampe", "lamp", "灯"],
+    ["der Name", "name", "名字"], ["machen", "to do, to make", "做"], ["lernen", "to learn", "学习"], ["haben", "to have", "有"],
+    ["besuchen", "to visit", "拜访"], ["beginnen", "to begin", "开始"], ["das Gesicht", "face", "脸"], ["genug", "enough", "足够"]] },
+  { id: "acc", en: "stress at the end", zh: "外来词重音在后", words: [
+    ["der Student", "student", "大学生"], ["die Universität", "university", "大学"], ["studieren", "to study", "上大学"], ["telefonieren", "to phone", "打电话"],
+    ["das Restaurant", "restaurant", "餐厅"], ["das Hotel", "hotel", "酒店"], ["die Musik", "music", "音乐"], ["das Büro", "office", "办公室"],
+    ["die Polizei", "police", "警察"], ["die Bäckerei", "bakery", "面包店"], ["das Café", "café", "咖啡馆"], ["die Familie", "family", "家庭"]] },
+  { id: "num", en: "numbers", zh: "数字", words: [
+    ["eins", "one", "一"], ["zwei", "two", "二"], ["drei", "three", "三"], ["vier", "four", "四"], ["fünf", "five", "五"],
+    ["sechs", "six", "六"], ["sieben", "seven", "七"], ["acht", "eight", "八"], ["neun", "nine", "九"], ["zehn", "ten", "十"],
+    ["elf", "eleven", "十一"], ["zwölf", "twelve", "十二"], ["zwanzig", "twenty", "二十"], ["dreißig", "thirty", "三十"],
+    ["hundert", "a hundred", "一百"], ["tausend", "a thousand", "一千"]] },
+  { id: "cal", en: "days & months", zh: "星期和月份", words: [
+    ["Montag", "Monday", "星期一"], ["Dienstag", "Tuesday", "星期二"], ["Mittwoch", "Wednesday", "星期三"], ["Donnerstag", "Thursday", "星期四"],
+    ["Freitag", "Friday", "星期五"], ["Samstag", "Saturday", "星期六"], ["Sonntag", "Sunday", "星期日"],
+    ["Januar", "January", "一月"], ["Februar", "February", "二月"], ["März", "March", "三月"], ["April", "April", "四月"],
+    ["Mai", "May", "五月"], ["Juni", "June", "六月"], ["Juli", "July", "七月"], ["August", "August", "八月"],
+    ["September", "September", "九月"], ["Oktober", "October", "十月"], ["November", "November", "十一月"], ["Dezember", "December", "十二月"]] },
   { id: "long", en: "long words", zh: "长单词", words: [
     ["das Krankenhaus", "hospital", "医院"], ["das Flugzeug", "aeroplane", "飞机"], ["der Kühlschrank", "fridge", "冰箱"],
-    ["der Geburtstag", "birthday", "生日"], ["der Schmetterling", "butterfly", "蝴蝶"], ["das Eichhörnchen", "squirrel", "松鼠"],
-    ["die Sehenswürdigkeit", "sight, attraction", "名胜"], ["der Zungenbrecher", "tongue twister", "绕口令"]] },
+    ["der Geburtstag", "birthday", "生日"], ["das Wörterbuch", "dictionary", "词典"], ["die Haltestelle", "stop (bus, tram)", "车站"],
+    ["die Waschmaschine", "washing machine", "洗衣机"], ["der Staubsauger", "vacuum cleaner", "吸尘器"], ["der Schmetterling", "butterfly", "蝴蝶"],
+    ["das Eichhörnchen", "squirrel", "松鼠"], ["die Sehenswürdigkeit", "sight, attraction", "名胜"], ["der Zungenbrecher", "tongue twister", "绕口令"]] },
   { id: "twist", en: "tongue twisters", zh: "绕口令", words: [
     ["Fischers Fritz fischt frische Fische.", "Fisher's Fritz fishes fresh fish.", "渔夫家的弗里茨捕新鲜的鱼。"],
     ["Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid.", "Red cabbage stays red cabbage and a wedding dress stays a wedding dress.", "紫甘蓝还是紫甘蓝，婚纱还是婚纱。"],
     ["Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben.", "Between two plum branches two swallows are twittering.", "两根李子树枝之间，两只燕子在叽叽喳喳。"],
-    ["Der Cottbuser Postkutscher putzt den Cottbuser Postkutschkasten.", "The Cottbus mail-coach driver cleans the Cottbus mail coach.", "科特布斯的邮车夫擦洗科特布斯的邮车。"]] }
+    ["Der Cottbuser Postkutscher putzt den Cottbuser Postkutschkasten.", "The Cottbus mail-coach driver cleans the Cottbus mail coach.", "科特布斯的邮车夫擦洗科特布斯的邮车。"],
+    ["Hinter Hermanns Hannes Haus hängen hundert Hemden raus.", "Behind Hermann's Hannes's house a hundred shirts hang out.", "赫尔曼家汉内斯的房子后面挂着一百件衬衫。"],
+    ["Wenn Fliegen hinter Fliegen fliegen, fliegen Fliegen Fliegen nach.", "When flies fly behind flies, flies fly after flies.", "苍蝇在苍蝇后面飞，就是苍蝇追着苍蝇飞。"],
+    ["Esel essen Nesseln nicht, Nesseln essen Esel nicht.", "Donkeys don't eat nettles, nettles don't eat donkeys.", "驴不吃荨麻，荨麻也不吃驴。"],
+    ["Klitzekleine Kinder können keinen Kirschkern knacken.", "Teeny-tiny children can't crack a cherry stone.", "小小的孩子咬不开樱桃核。"]] }
 ];
 
 // listening pairs: two words that differ in one sound. Each word is [German, English, 中文]

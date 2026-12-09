@@ -347,3 +347,5 @@ body.no-zh .zh,body.no-zh .zhx{display:none !important}
   .pr-row{grid-template-columns:2.4rem 1fr}
   .pr-rule{grid-template-columns:1fr}
 }
+.abc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.abc .block{scroll-margin-top:10px}

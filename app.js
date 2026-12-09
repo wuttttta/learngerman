@@ -1361,6 +1361,7 @@ function prExamples(list) {
 function renderPronRules() {
   const block = document.createElement("div");
   block.className = "block pr";
+  block.dataset.nav = "Rules|发音规律";
   block.appendChild(abcHeading("h3", "How each letter sounds in words", "每个字母在单词中的发音规律"));
   const tip = document.createElement("p");
   tip.className = "abc-tip";
@@ -1439,6 +1440,7 @@ function renderAlphabet() {
   /* --- the letters --- */
   const lettersBlock = document.createElement("div");
   lettersBlock.className = "block";
+  lettersBlock.dataset.nav = "Letters|字母";
   lettersBlock.appendChild(abcHeading("h3", "The 30 letters", "30 个字母"));
   const tip = document.createElement("p");
   tip.className = "abc-tip";
@@ -1498,6 +1500,7 @@ function renderAlphabet() {
   if (typeof SOUND_RULES !== "undefined") {
     const combo = document.createElement("div");
     combo.className = "block";
+    combo.dataset.nav = "Combinations|字母组合";
     combo.appendChild(abcHeading("h3", "Letter combinations", "字母组合"));
     const p = document.createElement("p");
     p.className = "abc-tip";
@@ -1515,6 +1518,7 @@ function renderAlphabet() {
   if (typeof PINYIN !== "undefined") {
     const py = document.createElement("div");
     py.className = "block zhx";
+    py.dataset.nav = "|拼音对照";
     py.lang = "zh-Hans";
     const h = document.createElement("h3");
     h.textContent = "德语发音 ↔ 汉语拼音";
@@ -1531,6 +1535,7 @@ function renderAlphabet() {
   /* --- spell any word --- */
   const spell = document.createElement("div");
   spell.className = "block";
+  spell.dataset.nav = "Spell it|拼读";
   spell.appendChild(abcHeading("h3", "Spell it", "拼读"));
   const sp = document.createElement("p");
   sp.className = "abc-tip";
@@ -1575,18 +1580,26 @@ function renderAlphabet() {
   /* --- practice: read words aloud --- */
   const prac = document.createElement("div");
   prac.className = "block";
+  prac.dataset.nav = "Word practice|单词练习";
   prac.appendChild(abcHeading("h3", "Practice: read it aloud", "练习：大声读出来"));
   const pp = document.createElement("p");
   pp.className = "abc-tip";
-  pp.textContent = "Pick a sound. Read the word out loud yourself first, then tap Check to hear it and see what it means.";
-  pp.appendChild(zhx("span", "选一类发音。先自己大声读这个词，再点“Check”听正确读音并看意思。", "zh-cell"));
+  pp.textContent = "300 words in 22 groups, matching the rules above. Pick a group (or 🔀 Mixed), read the word out loud yourself first, then tap Check to hear it and see what it means. All the words of the group are listed below, with their meaning: tap one to hear it.";
+  pp.appendChild(zhx("span", "300 个单词，分成 22 组，和上面的发音规律对应。选一组（或“🔀 随机”），先自己大声读出这个词，再点“Check”听正确读音并看意思。下面列出这一组的所有单词和意思，点击可以听读音。", "zh-cell"));
   prac.appendChild(pp);
   const chips = document.createElement("div");
   chips.className = "chips";
   chips.setAttribute("role", "group");
   chips.setAttribute("aria-label", "Sound to practise");
+  // "Mixed": every word (not the tongue twisters), each remembering its sound group
+  const seenMix = new Set();
+  const MIX = { id: "mix", en: "🔀 Mixed", zh: "随机", mix: true, words: [] };
+  ABC_PRACTICE.forEach(g => {
+    if (g.id === "twist") return;
+    g.words.forEach(w => { if (!seenMix.has(w[0])) { seenMix.add(w[0]); MIX.words.push(w); w.group = g; } });
+  });
   let group = ABC_PRACTICE[0], order = [], pos = 0;
-  const chipEls = ABC_PRACTICE.map(g => {
+  const chipEls = ABC_PRACTICE.concat([MIX]).map(g => {
     const c = document.createElement("button");
     c.type = "button";
     c.className = "chip" + (g === group ? " active" : "");
@@ -1633,8 +1646,9 @@ function renderAlphabet() {
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function showCard() {
-    const [de, en, zh] = group.words[order[pos]];
-    fCount.textContent = (pos + 1) + " / " + order.length;
+    const w = group.words[order[pos]];
+    const [de, en, zh] = w;
+    fCount.textContent = (pos + 1) + " / " + order.length + (group.mix && w.group ? " · " + w.group.en : "");
     fWord.textContent = de;
     fWord.classList.toggle("abc-long", de.length > 24);
     fMean.innerHTML = "";
@@ -1648,6 +1662,14 @@ function renderAlphabet() {
     pos = 0;
     showCard();
     list.innerHTML = "";
+    if (group.mix) {
+      const n = document.createElement("p");
+      n.className = "abc-tip";
+      n.textContent = group.words.length + " words from all the sound groups, in random order.";
+      n.appendChild(zhx("span", "从所有发音分组中随机抽取的 " + group.words.length + " 个词。", "zh-cell"));
+      list.appendChild(n);
+      return;
+    }
     group.words.forEach(w => list.appendChild(abcWord("abc-word", w)));
   }
   check.addEventListener("click", () => {
@@ -1662,6 +1684,7 @@ function renderAlphabet() {
   /* --- practice: listen and pick --- */
   const quiz = document.createElement("div");
   quiz.className = "block";
+  quiz.dataset.nav = "Listening quiz|听音辨词";
   quiz.appendChild(abcHeading("h3", "Practice: which word did you hear?", "练习：你听到的是哪个词？"));
   const qp = document.createElement("p");
   qp.className = "abc-tip";
@@ -1738,6 +1761,22 @@ function renderAlphabet() {
   again.hidden = true;
   opts.hidden = true;
   startQuiz.addEventListener("click", () => { startQuiz.remove(); again.hidden = false; opts.hidden = false; play(); });
+
+  // jump bar: one button per section (the page is long, especially on phones)
+  const nav = document.createElement("nav");
+  nav.className = "abc-nav";
+  nav.setAttribute("aria-label", "Sections of this page");
+  [...root.children].filter(b => b.dataset.nav).forEach(b => {
+    const [en, zh] = b.dataset.nav.split("|");
+    const j = document.createElement("button");
+    j.type = "button";
+    j.className = "chip" + (en ? "" : " zhx");
+    j.textContent = en;
+    if (zh) j.appendChild(zhx("span", "", en ? "abc-chip-zh" : "")).textContent = (en ? " " : "") + zh;
+    j.addEventListener("click", () => b.scrollIntoView({ behavior: "smooth", block: "start" }));
+    nav.appendChild(j);
+  });
+  root.prepend(nav);
 
   return root;
 }
