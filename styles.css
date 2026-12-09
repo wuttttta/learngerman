@@ -1,13 +1,14 @@
 :root{
   --bg:#0f1115; --panel:#161a22; --panel-2:#1c212c; --ink:#e8eaf0; --muted:#9aa3b2;
   --line:#272e3b; --accent:#ffcc00; --accent-ink:#1a1400; --red:#dd0000; --gold:#ffce00;
-  --green:#28c76f; --radius:16px; --shadow:0 6px 24px rgba(0,0,0,.35);
+  --green:#28c76f; --der:#6ea8ff; --die:#ff7088; --das:#45d48a; --radius:16px; --shadow:0 6px 24px rgba(0,0,0,.35);
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 @media (prefers-color-scheme: light){
   :root{ --bg:#f5f6f8; --panel:#ffffff; --panel-2:#f1f3f7; --ink:#1a1d24; --muted:#5b6472;
-    --line:#e3e7ee; --shadow:0 6px 20px rgba(20,25,40,.08); }
+    --line:#e3e7ee; --shadow:0 6px 20px rgba(20,25,40,.08);
+    --der:#1c5bd0; --die:#c3243f; --das:#127a44; }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -83,6 +84,45 @@ td.form.speaking{background:var(--accent);color:var(--accent-ink)}
 .fuge{font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--accent) 38%,transparent);
   border-radius:4px;padding:0 3px}
 td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
+
+/* Dictionary */
+.dict-bar{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px}
+.dict-search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font:inherit;font-size:1rem;box-shadow:var(--shadow)}
+.dict-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:5px 11px;
+  border-radius:999px;font-size:.8rem;cursor:pointer}
+.chip:hover{color:var(--ink)}
+.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.dict-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--muted);font-size:.82rem}
+.dict-meta .legend{flex:1}
+.art{font-weight:700}
+.art-der{color:var(--der)} .art-die{color:var(--die)} .art-das{color:var(--das)}
+.dict-letter{font:700 .85rem/1 var(--mono);color:var(--muted);letter-spacing:.1em;
+  margin:22px 4px 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.dict-entry{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px 14px;margin:10px 0;box-shadow:var(--shadow);scroll-margin-top:96px}
+.dict-entry.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
+.dict-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.dict-word,.form-chip{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:6px;
+  transition:background .1s,color .1s}
+.dict-word{font-size:1.3rem;font-weight:700;padding:0 4px;margin-left:-4px;letter-spacing:-.01em}
+.dict-word:hover,.form-chip:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.dict-word.speaking,.form-chip.speaking{background:var(--accent);color:var(--accent-ink)}
+.dict-word.speaking .art{color:inherit}
+.dict-word:focus-visible,.form-chip:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dict-type{font:600 .66rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  border:1px solid var(--line);padding:4px 6px;border-radius:6px}
+.dict-en{font-size:.98rem;margin-top:2px}
+.dict-forms{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:.86rem}
+.dict-forms .lbl{color:var(--muted);font-size:.78rem}
+.form-chip{font-weight:600;padding:1px 4px;border-bottom:1px dashed var(--line);border-radius:4px 4px 0 0}
+.dict-entry .ex{margin-top:10px}
+.dict-entry .de{font-size:1.05rem}
+.dict-empty{color:var(--muted);text-align:center;padding:28px 0}
+[hidden]{display:none !important}
 
 .foot{color:var(--muted);font-size:.82rem;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
 .foot .hint{color:var(--accent)}

@@ -381,6 +381,15 @@ const LESSONS = [
       },
       { type: "ex", de: "Ich habe seit Tagen einen Ohrwurm.", en: "I've had a song stuck in my head for days." }
     ]
+  },
+
+  /* ============================ DICTIONARY ============================ */
+  {
+    id: "woerterbuch",
+    title: "Wörterbuch",
+    nav: "⑤ Dictionary",
+    intro: "The everyday words you'll meet first, each with real example sentences. Search in German or English, filter by word type, and tap anything to hear it.",
+    blocks: [ { type: "dict" } ]
   }
 ];
 
@@ -548,6 +557,204 @@ function renderTable(t) {
   return wrap;
 }
 
+/* ------------------------------------------------------------------ *
+ *  DICTIONARY (data in dictionary.js)
+ * ------------------------------------------------------------------ */
+const DICT_TYPES = [
+  ["all", "All"], ["noun", "Nouns"], ["verb", "Verbs"], ["adj", "Adjectives"],
+  ["adv", "Adverbs"], ["func", "Little words"], ["phrase", "Phrases"]
+];
+const DICT_TYPE_LABEL = { noun: "noun", verb: "verb", adj: "adjective", adv: "adverb", func: "little word", phrase: "phrase" };
+const FORM_LABELS = { verb: ["er/sie/es", "Präteritum", "Perfekt"], adj: ["comparative", "superlative"], adv: ["comparative", "superlative"] };
+
+// search folding: "fuss" finds Fuß, "uber"/"ueber" find über
+function foldPlain(s) { return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function foldUmlaut(s) { return s.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue"); }
+
+// a button that speaks `say` when tapped
+function speakButton(cls, say, build) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = cls;
+  b.title = "Tap to hear";
+  build(b);
+  b.addEventListener("click", () => {
+    clearSpeaking();
+    b.classList.add("speaking");
+    speak(say, null, () => b.classList.remove("speaking"));
+  });
+  return b;
+}
+
+function renderDictEntry(e) {
+  const card = document.createElement("article");
+  card.className = "dict-entry";
+
+  const head = document.createElement("div");
+  head.className = "dict-head";
+  const full = e.g ? e.g + " " + e.de : e.de;
+  head.appendChild(speakButton("dict-word", full, b => {
+    if (e.g) {
+      const a = document.createElement("span");
+      a.className = "art art-" + e.g;
+      a.textContent = e.g;
+      b.append(a, " ");
+    }
+    b.append(e.de);
+  }));
+  const type = document.createElement("span");
+  type.className = "dict-type";
+  type.textContent = DICT_TYPE_LABEL[e.t];
+  head.appendChild(type);
+  card.appendChild(head);
+
+  const en = document.createElement("div");
+  en.className = "dict-en";
+  en.textContent = e.en;
+  card.appendChild(en);
+
+  // grammar line: plural for nouns, principal parts for verbs, comparison for adjectives
+  const forms = [];
+  if (e.t === "noun") {
+    if (e.plOnly) forms.push(["", null, "plural only"]);
+    else if (e.pl) forms.push(["plural", "die " + e.pl]);
+    else forms.push(["", null, "no plural"]);
+  } else if (e.f) {
+    e.f.forEach((f, i) => forms.push([FORM_LABELS[e.t][i], f]));
+  }
+  if (forms.length) {
+    const fl = document.createElement("div");
+    fl.className = "dict-forms";
+    forms.forEach(([label, form, text]) => {
+      const item = document.createElement("span");
+      if (label) { const l = document.createElement("span"); l.className = "lbl"; l.textContent = label; item.append(l, " "); }
+      if (form) item.appendChild(speakButton("form-chip", form, b => { b.textContent = form; }));
+      else { item.className = "lbl"; item.textContent = text; }
+      fl.appendChild(item);
+    });
+    card.appendChild(fl);
+  }
+
+  (e.ex || []).forEach(([de, enS, note]) => card.appendChild(renderExample({ de, en: enS, note })));
+  return card;
+}
+
+function renderDictionary() {
+  const root = document.createElement("div");
+  root.className = "dict";
+  if (typeof DICTIONARY === "undefined") { root.textContent = "Dictionary failed to load."; return root; }
+
+  // toolbar
+  const bar = document.createElement("div");
+  bar.className = "dict-bar";
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "dict-search";
+  input.placeholder = "Search German or English…";
+  input.setAttribute("aria-label", "Search the dictionary");
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  bar.appendChild(input);
+
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Filter by word type");
+  let type = "all";
+  const chipEls = DICT_TYPES.map(([key, label]) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (key === "all" ? " active" : "");
+    c.setAttribute("aria-pressed", String(key === "all"));
+    const n = key === "all" ? DICTIONARY.length : DICTIONARY.filter(e => e.t === key).length;
+    c.textContent = label + " " + n;
+    c.addEventListener("click", () => {
+      type = key;
+      chipEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
+      apply();
+    });
+    chips.appendChild(c);
+    return c;
+  });
+  bar.appendChild(chips);
+
+  const meta = document.createElement("div");
+  meta.className = "dict-meta";
+  const count = document.createElement("span");
+  const legend = document.createElement("span");
+  legend.className = "legend";
+  legend.innerHTML = 'Nouns by gender: <span class="art art-der">der</span> · <span class="art art-die">die</span> · <span class="art art-das">das</span>';
+  const random = document.createElement("button");
+  random.type = "button";
+  random.className = "pill";
+  random.textContent = "🎲 Random word";
+  meta.append(count, legend, random);
+  bar.appendChild(meta);
+  root.appendChild(bar);
+
+  // alphabetical list with letter headers
+  const list = document.createElement("div");
+  list.className = "dict-list";
+  const sorted = DICTIONARY.slice().sort((a, b) => a.de.localeCompare(b.de, "de", { sensitivity: "base" }));
+  const groups = [];
+  sorted.forEach(e => {
+    const letter = foldPlain(e.de)[0].toUpperCase();
+    if (!groups.length || groups[groups.length - 1].letter !== letter) {
+      const h = document.createElement("h3");
+      h.className = "dict-letter";
+      h.textContent = letter;
+      list.appendChild(h);
+      groups.push({ letter, h, items: [] });
+    }
+    const node = renderDictEntry(e);
+    list.appendChild(node);
+    const words = [e.de, e.pl || "", ...(e.f || [])].join(" | ");
+    groups[groups.length - 1].items.push({ e, node, plain: foldPlain(words), uml: foldUmlaut(words), en: e.en.toLowerCase() });
+  });
+  root.appendChild(list);
+
+  const empty = document.createElement("p");
+  empty.className = "dict-empty";
+  empty.hidden = true;
+  root.appendChild(empty);
+
+  function apply() {
+    const raw = input.value.trim();
+    const qPlain = foldPlain(raw), qUml = foldUmlaut(raw), qEn = raw.toLowerCase();
+    let shown = 0;
+    groups.forEach(g => {
+      let any = false;
+      g.items.forEach(it => {
+        const ok = (type === "all" || it.e.t === type) &&
+          (!raw || it.plain.includes(qPlain) || it.uml.includes(qUml) || it.en.includes(qEn));
+        it.node.hidden = !ok;
+        if (ok) { any = true; shown++; }
+      });
+      g.h.hidden = !any;
+    });
+    count.textContent = shown === DICTIONARY.length ? DICTIONARY.length + " words" : shown + " of " + DICTIONARY.length + " words";
+    empty.hidden = shown > 0;
+    empty.textContent = "No match for “" + raw + "”. Try the other language, or fewer letters.";
+  }
+
+  let searchTimer;
+  input.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(apply, 80); });
+
+  random.addEventListener("click", () => {
+    const visible = groups.flatMap(g => g.items).filter(it => !it.node.hidden);
+    if (!visible.length) return;
+    const it = visible[Math.floor(Math.random() * visible.length)];
+    it.node.scrollIntoView({ behavior: "smooth", block: "center" });
+    it.node.classList.remove("flash");
+    void it.node.offsetWidth; // restart the animation
+    it.node.classList.add("flash");
+    it.node.querySelector(".dict-word").click();
+  });
+
+  apply();
+  return root;
+}
+
 function renderLesson(lesson) {
   app.innerHTML = "";
   const sec = document.createElement("section");
@@ -580,6 +787,8 @@ function renderLesson(lesson) {
       (card || sec).appendChild(renderExample(b));
     } else if (b.type === "table") {
       (card || sec).appendChild(renderTable(b));
+    } else if (b.type === "dict") {
+      sec.appendChild(renderDictionary());
     }
   });
 

@@ -12,6 +12,8 @@ An interactive, zero-dependency German learning site.
 3. **Die vier Fälle** — the four cases and the definite-article table.
 4. **Wortbildung** — compound words: the last piece is the head, linking letters (Fugenlaute), and a ladder from 2-piece words up to the 63-letter *Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz*.
 
+5. **Wörterbuch** — a searchable dictionary of ~250 everyday words (gender + plural, verb forms, comparatives) with example sentences. Data in `dictionary.js`.
+
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
 
