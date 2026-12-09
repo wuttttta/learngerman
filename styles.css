@@ -241,7 +241,18 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 .ex .zh::before{content:"中 ";opacity:.5;font-size:.8em}
 .zh-title{color:var(--muted);font-weight:400;font-size:.85rem}
 .phr-cols .zh{font:inherit;margin:0;color:inherit}
-body.no-zh .zh{display:none !important}
+body.no-zh .zh,body.no-zh .zhx{display:none !important}
+.zhx{font-family:var(--sans),"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.zh-inline{margin-left:8px;color:var(--muted);font-weight:400;font-size:.85em}
+.zh-cell{display:block;color:var(--muted);font-weight:400;font-size:.85em;margin-top:2px}
+.zh-body{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted)}
+.zh-body b{color:var(--ink)}
+.zh-note{margin-top:4px}
+.lesson>.zh-intro{margin-top:-12px}
+.dict-en .zh-inline{color:var(--ink);opacity:.75}
+.block h3{flex-wrap:wrap;row-gap:2px}
+.block h3 .zh-inline{margin-left:0}
+@media (max-width:699px){ .block.rule h3{display:block} .block.rule h3 .num{display:inline-block;margin-right:8px;vertical-align:2px} .block.rule h3 .zh-inline{display:block;margin-top:2px} }
 .pill[lang="zh-Hans"][aria-pressed="true"]{border-color:var(--accent)}
 .phr.hide-en .ex .zh:not(.revealed){filter:blur(7px);cursor:pointer;user-select:none}
 

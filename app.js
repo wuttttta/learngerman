@@ -558,6 +558,19 @@ function speak(text, onBoundary, onEnd, lang = "de-DE") {
  *  RENDERING
  * ------------------------------------------------------------------ */
 const app = document.getElementById("app");
+
+/* Chinese (zh.js, zh-lessons.js, zh-dict.js). Every Chinese element is hidden by body.no-zh (the 中文 button).
+   .zh is a sentence translation (the third column in side-by-side tabs); .zhx is any other Chinese text. */
+const HAS_ZH = typeof ZH !== "undefined";
+const zhSentence = de => (HAS_ZH && ZH.s[de]) || "";
+const zhOf = (map, key) => (HAS_ZH && ZH[map] && ZH[map][key]) || "";
+function zhx(tag, html, cls) {
+  const el = document.createElement(tag);
+  el.className = "zhx" + (cls ? " " + cls : "");
+  el.lang = "zh-Hans";
+  el.innerHTML = html;
+  return el;
+}
 const tabsEl = document.getElementById("tabs");
 
 function tokenize(sentence) {
@@ -622,11 +635,12 @@ function renderExample(ex) {
   en.textContent = ex.en;
   wrap.appendChild(en);
 
-  if (ex.zh) {
+  const zhText = ex.zh || zhSentence(ex.de);
+  if (zhText) {
     const zh = document.createElement("div");
     zh.className = "zh";
     zh.lang = "zh-Hans";
-    zh.textContent = ex.zh;
+    zh.textContent = zhText;
     wrap.appendChild(zh);
     wrap.classList.add("has-zh");
   }
@@ -635,6 +649,8 @@ function renderExample(ex) {
     const n = document.createElement("div");
     n.className = "note";
     n.innerHTML = ex.note;
+    const nz = zhOf("notes", ex.note);
+    if (nz) n.appendChild(zhx("div", nz, "zh-note"));
     wrap.appendChild(n);
   }
   return wrap;
@@ -647,11 +663,19 @@ function renderTable(t) {
 
   const cap = document.createElement("caption");
   cap.textContent = t.caption;
+  const cz = zhOf("cells", t.caption);
+  if (cz) cap.appendChild(zhx("span", cz, "zh-inline"));
   table.appendChild(cap);
 
   const thead = document.createElement("thead");
   const htr = document.createElement("tr");
-  t.head.forEach(h => { const th = document.createElement("th"); th.textContent = h; htr.appendChild(th); });
+  t.head.forEach(h => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    const hz = zhOf("cells", h);
+    if (hz) th.appendChild(zhx("span", hz, "zh-cell"));
+    htr.appendChild(th);
+  });
   thead.appendChild(htr);
   table.appendChild(thead);
 
@@ -672,6 +696,8 @@ function renderTable(t) {
         });
       } else {
         td.innerHTML = cell;
+        const z = zhOf("cells", cell) || zhOf("sounds", cell.replace(/<[^>]+>/g, ""));
+        if (z && z !== cell) td.appendChild(zhx("span", z, "zh-cell"));
       }
       tr.appendChild(td);
     });
@@ -736,6 +762,8 @@ function renderDictEntry(e) {
   const en = document.createElement("div");
   en.className = "dict-en";
   en.textContent = e.en;
+  const wz = zhOf("words", e.de);
+  if (wz) en.appendChild(zhx("span", wz, "zh-inline"));
   card.appendChild(en);
 
   // grammar line: plural for nouns, principal parts for verbs, comparison for adjectives
@@ -775,7 +803,7 @@ function renderDictionary() {
   const input = document.createElement("input");
   input.type = "search";
   input.className = "dict-search";
-  input.placeholder = "Search German or English…";
+  input.placeholder = "Search German, English or 中文…";
   input.setAttribute("aria-label", "Search the dictionary");
   input.autocomplete = "off";
   input.spellcheck = false;
@@ -834,7 +862,7 @@ function renderDictionary() {
     const node = renderDictEntry(e);
     list.appendChild(node);
     const words = [e.de, e.pl || "", ...(e.f || [])].join(" | ");
-    groups[groups.length - 1].items.push({ e, node, plain: foldPlain(words), uml: foldUmlaut(words), en: e.en.toLowerCase() });
+    groups[groups.length - 1].items.push({ e, node, plain: foldPlain(words), uml: foldUmlaut(words), en: (e.en + " " + zhOf("words", e.de)).toLowerCase() });
   });
   root.appendChild(list);
 
@@ -1018,8 +1046,6 @@ function renderSimilar() {
  * ------------------------------------------------------------------ */
 let activeStop = null; // stops a running Listen & repeat when the tab changes
 
-// Chinese translations (zh.js), shown as a third column; the 中文 header button hides them
-const zhSentence = de => (typeof ZH !== "undefined" && ZH.s[de]) || "";
 function zhTitle(de) {
   const t = typeof ZH !== "undefined" && ZH.titles[de];
   if (!t) return null;
@@ -1060,6 +1086,7 @@ function renderPhrases() {
     "<b>Every letter is spoken</b>: there's no silent e, so <i>Name</i> is “NAH-muh”. " +
     "<b>Stress</b> usually falls on the first syllable (<i>SPRE-chen</i>, <i>AR-bei-ten</i>). The prefixes be-, ge-, er-, ver-, zer- and ent- are never stressed (<i>ver-STE-hen</i>), and borrowed words often stress the end (<i>Stu-DENT</i>, <i>Sta-TION</i>). " +
     "Vowels are <b>long</b> before one consonant or an h (<i>Tag</i>, <i>Uhr</i>) and <b>short</b> before two (<i>Mutter</i>, <i>Bett</i>). Tap the examples to hear them.";
+  if (HAS_ZH && ZH.soundKey) kb.appendChild(zhx("div", ZH.soundKey, "zh-body"));
   key.appendChild(kb);
   key.appendChild(renderTable({
     caption: "Letters → sounds", head: ["Letters", "Sounds like", "Examples (tap)"], speakCol: 2,
@@ -1330,12 +1357,14 @@ function renderGrammar() {
 
     const cmp = document.createElement("div");
     cmp.className = "gram-cmp";
+    const gz = zhOf("grammar", t.de);
     [["de", "Deutsch", t.deRule], ["en", "English", t.enRule]].forEach(([cls, label, html]) => {
       const side = document.createElement("div");
       side.className = "gram-side gram-" + cls;
       const l = document.createElement("div"); l.className = "side-lbl"; l.textContent = label;
       const body = document.createElement("div"); body.innerHTML = html;
       side.append(l, body);
+      if (gz && gz[cls]) side.appendChild(zhx("div", gz[cls], "zh-body"));
       cmp.appendChild(side);
     });
     card.appendChild(cmp);
@@ -1398,19 +1427,24 @@ function renderLesson(lesson) {
   intro.className = "intro";
   intro.textContent = lesson.intro;
   sec.appendChild(intro);
+  const iz = zhOf("intros", lesson.id);
+  if (iz) sec.appendChild(zhx("p", iz, "intro zh-intro"));
 
   let card = null;
   lesson.blocks.forEach(b => {
     if (b.type === "rule") {
       card = document.createElement("div");
-      card.className = "block";
+      card.className = "block rule";
       const h3 = document.createElement("h3");
       if (b.num) { const n = document.createElement("span"); n.className = "num"; n.textContent = b.num; h3.appendChild(n); }
       h3.appendChild(document.createTextNode(b.title));
+      const rz = zhOf("rules", b.title);
+      if (rz) h3.appendChild(zhx("small", rz.t, "zh-inline"));
       card.appendChild(h3);
       const body = document.createElement("div");
       body.className = "body";
       body.innerHTML = b.body;
+      if (rz) body.appendChild(zhx("div", rz.b, "zh-body"));
       card.appendChild(body);
       sec.appendChild(card);
     } else if (b.type === "ex") {

@@ -20,7 +20,7 @@ An interactive, zero-dependency German learning site.
 
 8. **Grammatik ↔ English** — 29 grammar topics (nouns & articles, verbs, word order, adjectives & more), each with the German rule next to the English one, a same/similar/different badge, example pairs, the typical English-speaker mistake and a link to the full lesson. Data in `grammar.js`.
 
-Tabs ⑦ and ⑧ also show a **Chinese (中文)** translation of every example and title (`zh.js`, keyed by the German text), as a third column on wide screens; the 中文 button in the header turns it off.
+**Chinese (中文)** runs through the whole site: every example sentence, note, rule card, table, lesson intro, dictionary meaning and grammar rule has a Chinese version. In tabs ⑦ and ⑧ it is a third column on wide screens. The 中文 button in the header turns it all off. The translations live in `zh.js` (titles + tabs ⑦⑧), `zh-lessons.js` (intros, rules, notes, tables, sound key, grammar boxes) and `zh-dict.js` (dictionary), keyed by the source text, so the content files stay unchanged. The dictionary can also be searched in Chinese. Not translated: the 4,390 pairs in the ⑥ look-alike explorer.
 
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
