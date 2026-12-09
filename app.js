@@ -1349,6 +1349,88 @@ function playSequence(items, gap, onDone) {
   return stop;
 }
 
+// tappable example words from "Wort, Wort, Wort"
+function prExamples(list) {
+  const ex = document.createElement("div");
+  ex.className = "pr-exs";
+  list.split(/,\s*/).forEach(w => ex.appendChild(speakButton("pr-ex", w, b => { b.textContent = w; })));
+  return ex;
+}
+
+// how each letter sounds inside words: the general rules, then letter by letter
+function renderPronRules() {
+  const block = document.createElement("div");
+  block.className = "block pr";
+  block.appendChild(abcHeading("h3", "How each letter sounds in words", "每个字母在单词中的发音规律"));
+  const tip = document.createElement("p");
+  tip.className = "abc-tip";
+  tip.textContent = "German spelling is regular: once you know these rules you can read any word aloud. Start with the 8 rules that apply everywhere, then look up a letter. Tap any example to hear it.";
+  tip.appendChild(zhx("span", "德语的拼写很有规律：掌握这些规则，任何单词都能读出来。先看适用于所有单词的 8 条总规律，再按字母查。点击例词可以听读音。", "zh-cell"));
+  block.appendChild(tip);
+
+  block.appendChild(abcHeading("h4", "8 rules for every word", "8 条总规律"));
+  const ol = document.createElement("ol");
+  ol.className = "pr-general";
+  PRON_GENERAL.forEach(([en, zh, ex]) => {
+    const li = document.createElement("li");
+    const t = document.createElement("div");
+    t.innerHTML = en;
+    li.append(t, zhx("div", zh, "zh-cell"), prExamples(ex));
+    ol.appendChild(li);
+  });
+  block.appendChild(ol);
+
+  block.appendChild(abcHeading("h4", "Letter by letter", "逐个字母"));
+  const index = document.createElement("div");
+  index.className = "pr-index";
+  index.setAttribute("aria-label", "Jump to a letter");
+  block.appendChild(index);
+
+  [[true, "Vowels", "元音"], [false, "Consonants", "辅音"]].forEach(([vowel, en, zh]) => {
+    const h = abcHeading("h5", en, zh);
+    h.className = "pr-group";
+    block.appendChild(h);
+    PRON_RULES.filter(x => !!x.vowel === vowel).forEach(({ L, r }) => {
+      const row = document.createElement("div");
+      row.className = "pr-row";
+      const lb = speakButton("abc-letter pr-letter", letterSay(L), b => { b.textContent = L === "ß" ? "ß" : L + L.toLowerCase(); b.title = "Tap to hear the letter"; });
+      const rules = document.createElement("div");
+      rules.className = "pr-rules";
+      r.forEach(([wEn, wZh, sEn, sZh, ex]) => {
+        const rule = document.createElement("div");
+        rule.className = "pr-rule";
+        const where = document.createElement("div");
+        where.className = "pr-where";
+        where.textContent = wEn;
+        if (wZh.replace(/、/g, ", ") !== wEn) where.appendChild(zhx("span", wZh, "zh-cell"));
+        const sound = document.createElement("div");
+        sound.className = "pr-sound";
+        const arrow = document.createElement("span");
+        arrow.className = "pr-arrow";
+        arrow.textContent = "→ ";
+        const se = document.createElement("span");
+        se.innerHTML = sEn;
+        sound.append(arrow, se, zhx("span", sZh, "zh-cell"));
+        rule.append(where, sound, prExamples(ex));
+        rules.appendChild(rule);
+      });
+      row.append(lb, rules);
+      block.appendChild(row);
+
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "pr-jump" + (vowel ? " v" : "");
+      jump.textContent = L;
+      jump.addEventListener("click", () => {
+        row.scrollIntoView({ behavior: "smooth", block: "start" });
+        row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+      });
+      index.appendChild(jump);
+    });
+  });
+  return block;
+}
+
 function renderAlphabet() {
   const root = document.createElement("div");
   root.className = "abc";
@@ -1402,6 +1484,7 @@ function renderAlphabet() {
   });
   lettersBlock.appendChild(grid);
   root.appendChild(lettersBlock);
+  if (typeof PRON_RULES !== "undefined") root.appendChild(renderPronRules());
 
   let stopAll = null;
   const resetPlay = () => { stopAll = null; playAll.textContent = "▶ Play the alphabet"; };

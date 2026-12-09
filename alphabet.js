@@ -167,3 +167,147 @@ if (typeof ZH !== "undefined") {
   ZH.intros = ZH.intros || {};
   ZH.intros.alphabet = "从这里开始：德语的 30 个字母，每个都可以点击听读音，并附有发音说明和例词。下面有德语和汉语拼音的发音对照、可以把任何单词拼读出来的工具，以及两种练习：先自己大声读单词，再点击核对；或者听一个词，选出你听到的是哪一个。";
 }
+
+/* ---------- pronunciation rules: how each letter sounds inside words ---------- */
+
+// rules for every word: [English (html), 中文 (html), examples to tap]
+const PRON_GENERAL = [
+  ["<b>Every letter is spoken.</b> The only silent letters are an <i>h</i> after a vowel (it makes the vowel long) and the <i>e</i> in <i>ie</i>.",
+   "<b>每个字母都要读出来。</b>不发音的只有元音后面的 h（表示长音）和 ie 里的 e。", "Name, Uhr, Liebe"],
+  ["<b>Long or short vowel?</b> Long when the vowel is doubled (<i>Tee</i>), followed by <i>h</i> (<i>Uhr</i>) or by a single consonant (<i>Tag</i>). Short before two or more consonants (<i>Hand</i>, <i>Mutter</i>), including <i>ck</i>, <i>tz</i>, <i>ss</i>. A few exceptions: <i>Buch</i>, <i>Obst</i>.",
+   "<b>长音还是短音？</b>元音重复写（Tee）、后面跟 h（Uhr）或只跟一个辅音（Tag）时读长音；后面跟两个以上辅音（Hand、Mutter，包括 ck、tz、ss）时读短音。少数例外：Buch、Obst。", "Tag, Tee, Uhr, Hand, Mutter"],
+  ["<b>Stress the first syllable</b> (<i>SPRE-chen</i>). The prefixes be-, ge-, er-, ver-, zer-, ent-, emp- are never stressed (<i>ver-STE-hen</i>); separable prefixes are (<i>AN-ru-fen</i>). Borrowed words often stress the end (<i>Stu-DENT</i>, <i>stu-DIE-ren</i>).",
+   "<b>重音一般在第一个音节</b>（SPRE-chen）。前缀 be-、ge-、er-、ver-、zer-、ent-、emp- 永远不重读（ver-STE-hen）；可分前缀要重读（AN-ru-fen）。外来词常常重读最后一个音节（Stu-DENT、stu-DIE-ren）。", "sprechen, verstehen, anrufen, Student"],
+  ["<b>End of a word: b, d, g, v lose their voice.</b> b → p, d → t, g → k, v → f, and s is always a sharp s there: <i>gelb</i>, <i>Hund</i>, <i>Tag</i>, <i>aktiv</i>, <i>Haus</i>. The same before an ending like -t: <i>lebt</i>, <i>sagt</i>.",
+   "<b>词尾清化：b、d、g、v 在词尾变成清音。</b>b → p、d → t、g → k、v → f，s 在词尾也读清音：gelb、Hund、Tag、aktiv、Haus。在 -t 等词尾前也一样：lebt、sagt。", "gelb, Hund, Tag, lebt, sagt"],
+  ["<b>Weak endings.</b> An unstressed <i>e</i> is a short “uh” (<i>bitte</i>); <i>-en</i> is often just “n” (<i>gehen</i> ≈ “geh-n”). <i>-er</i> and an <i>r</i> after a long vowel turn into a soft “a” (<i>Vater</i> ≈ “FAH-ta”, <i>Uhr</i> ≈ “oo-a”).",
+   "<b>弱读的词尾。</b>不重读的 e 读轻声“呃”（bitte）；-en 常常只读“n”（gehen ≈“geh-n”）。-er 和长元音后的 r 弱化成“啊”（Vater ≈“FAH-ta”，Uhr ≈“oo-a”）。", "bitte, gehen, Vater, Uhr"],
+  ["<b>No linking.</b> A word that starts with a vowel begins with a tiny catch in the throat; it never runs into the word before it: <i>ein | Apfel</i>, <i>am | Abend</i>. The same inside words: <i>be|enden</i>.",
+   "<b>不连读。</b>以元音开头的词前面有一个轻微的喉塞音，不和前一个词连在一起：ein | Apfel、am | Abend。词中间也一样：be|enden。", "ein Apfel, am Abend, beenden"],
+  ["<b>Double letters are said once.</b> They only tell you the vowel before them is short: <i>Mutter</i> = “MU-ta”, not “mut-ter”.",
+   "<b>双写的辅音只读一次。</b>它只表示前面的元音是短音：Mutter 读“MU-ta”，不读“mut-ter”。", "Mutter, Wasser, kommen"],
+  ["<b>One sound, several spellings.</b> “ks” = x, chs, ks, cks (<i>Taxi</i>, <i>sechs</i>, <i>links</i>). “ts” = z, tz, -tion (<i>Zeit</i>, <i>Katze</i>, <i>Station</i>). “f” = f, v, ph (<i>fünf</i>, <i>Vater</i>, <i>Physik</i>). “sh” = sch, and s in sp/st (<i>Schule</i>, <i>Stadt</i>).",
+   "<b>同一个音，不同写法。</b>“ks” = x、chs、ks、cks（Taxi、sechs、links）。“ts” = z、tz、-tion（Zeit、Katze、Station）。“f” = f、v、ph（fünf、Vater、Physik）。“sh” = sch，以及 sp/st 里的 s（Schule、Stadt）。", "Taxi, sechs, Zeit, Katze, Vater, Physik"]
+];
+
+// letter by letter: { L, vowel, r: [[where (en), where (中文), sound (en), sound (中文), examples to tap]] }
+const PRON_RULES = [
+  { L: "A", vowel: true, r: [
+    ["a, aa, ah (long)", "a、aa、ah（长音）", "like <i>a</i> in “father”", "长音“啊”", "Tag, Name, Haar, Bahn"],
+    ["a before two consonants (short)", "两个辅音前（短音）", "a quick, open “a”", "短促的“啊”", "Hand, Stadt, Mann, Katze"],
+    ["ai", "ai", "like “eye” (same as ei)", "同 ei，读“爱”（拼音 ai）", "Mai, Kaiser"],
+    ["au", "au", "like <i>ow</i> in “how”", "读“奥”（拼音 ao）", "Haus, Frau, auch"]] },
+  { L: "E", vowel: true, r: [
+    ["e, ee, eh (long)", "e、ee、eh（长音）", "like <i>ay</i> in “day”, without the glide", "长音“诶”，不滑向 i", "Tee, Weg, sehr, leben"],
+    ["e before two consonants (short)", "两个辅音前（短音）", "like <i>e</i> in “bed”", "像英语 bed 的 e", "Bett, Ende, essen, Welt"],
+    ["unstressed e (endings, be-, ge-)", "不重读的 e（词尾、be-、ge-）", "a short, soft “uh”", "轻声“呃”", "bitte, Name, gehen, Gesicht"],
+    ["-er at the end", "词尾 -er", "a soft “a”", "弱化成“啊”", "Vater, aber, Lehrer"],
+    ["ei, ey", "ei、ey", "like “eye”", "读“爱”（拼音 ai）", "drei, mein, Zeit"],
+    ["eu", "eu", "like <i>oy</i> in “boy”", "读“奥伊”", "heute, neu, Euro"],
+    ["ie", "ie", "a long “ee” (the e is silent)", "长音 i（衣），e 不发音", "Liebe, vier, sie"],
+    ["-ie at the end of some borrowed words", "部分外来词词尾 -ie", "i and e said separately: “i-uh”", "i 和 e 分开读：“i-e”", "Familie, Ferien"]] },
+  { L: "I", vowel: true, r: [
+    ["i, ih, ie (long)", "i、ih、ie（长音）", "like <i>ee</i> in “see”", "长音 i（衣）", "Kino, mir, ihn, Liebe"],
+    ["i before two consonants (short)", "两个辅音前（短音）", "like <i>i</i> in “bit”", "像英语 bit 的 i", "Kind, bitte, Fisch, ist"]] },
+  { L: "O", vowel: true, r: [
+    ["o, oo, oh (long)", "o、oo、oh（长音）", "like <i>o</i> in “go”, lips round, no glide", "长音“哦”，双唇圆，不滑音", "rot, Boot, Sohn, Brot"],
+    ["o before two consonants (short)", "两个辅音前（短音）", "like <i>o</i> in British “lot”", "短促的“哦”，嘴张大一点", "Sonne, kommen, oft, Gott"]] },
+  { L: "U", vowel: true, r: [
+    ["u, uh (long)", "u、uh（长音）", "like <i>oo</i> in “food”", "长音 u（乌）", "gut, Uhr, Schuh, Buch"],
+    ["u before two consonants (short)", "两个辅音前（短音）", "like <i>u</i> in “put”", "短促的 u", "Mutter, Hund, und, Butter"]] },
+  { L: "Ä", vowel: true, r: [
+    ["ä, äh (long)", "ä、äh（长音）", "like “air” without the r", "像英语 air（不带 r）", "Käse, spät, Mädchen, ähnlich"],
+    ["ä before two consonants (short)", "两个辅音前（短音）", "same as a short e (“bed”)", "同短音 e", "Männer, Hände, Äpfel"],
+    ["äu", "äu", "same as eu: <i>oy</i> in “boy”", "同 eu，读“奥伊”", "Häuser, Bäume, läuft"]] },
+  { L: "Ö", vowel: true, r: [
+    ["ö, öh (long)", "ö、öh（长音）", "say “ay”, then round your lips", "发“诶”时把嘴唇撅圆", "schön, hören, Öl, Söhne"],
+    ["ö before two consonants (short)", "两个辅音前（短音）", "the same, shorter and more open", "短音，嘴更开", "können, Wörter, zwölf"]] },
+  { L: "Ü", vowel: true, r: [
+    ["ü, üh (long)", "ü、üh（长音）", "say “ee”, then round your lips", "就是拼音 ü（绿）", "über, grün, Tür, früh"],
+    ["ü before two consonants (short)", "两个辅音前（短音）", "the same, shorter", "短音 ü", "fünf, Glück, müssen"]] },
+  { L: "Y", vowel: true, r: [
+    ["in Greek words", "希腊语来源的词", "like ü", "读 ü", "Typ, Physik, Gymnasium"],
+    ["at the start, before a vowel", "词首、元音前", "like <i>y</i> in “yes”", "读拼音 y", "Yoga, Yacht"],
+    ["in English words", "英语外来词", "as in English", "按英语读", "Handy, Party, Hobby"],
+    ["ay, ey in names", "人名地名里的 ay、ey", "like “eye”", "读“爱”", "Bayern, Meyer"]] },
+  { L: "B", r: [
+    ["b", "b", "like English b", "像拼音 b", "Ball, aber, Bruder"],
+    ["at the end, or before a consonant", "词尾或辅音前", "p", "读 p", "gelb, Urlaub, lebt, hübsch"]] },
+  { L: "C", r: [
+    ["c before e, i, y, ä", "c 在 e、i、y、ä 前", "ts", "读 ts（拼音 c）", "Celsius, circa"],
+    ["c elsewhere (borrowed words)", "其他位置（外来词）", "k", "读 k", "Café, Computer, Clown"],
+    ["ck", "ck", "k; the vowel before it is short", "读 k，前面是短元音", "Zucker, Ecke, dick"],
+    ["ch after a, o, u, au", "ch 在 a、o、u、au 后", "a rough sound in the throat (Scottish “loch”)", "喉音，像拼音 h（喝），更用力", "Buch, acht, auch, Nacht"],
+    ["ch everywhere else (after i, e, ä, ö, ü, ei, eu, l, n, r, and in -chen)", "ch 在其他位置（i、e、ä、ö、ü、ei、eu、l、n、r 后，以及 -chen）", "a soft hiss, like <i>h</i> in “huge”", "像拼音 x（西）", "ich, Milch, Küche, leicht, durch, Mädchen"],
+    ["chs", "chs", "ks", "读 ks", "sechs, wachsen, Fuchs"],
+    ["ch at the start of a word", "词首的 ch", "depends on the origin: sh, k, or the soft ch", "看来源：sh、k 或 ich 里的 ch", "Chef, Chor, China"]] },
+  { L: "D", r: [
+    ["d", "d", "like English d", "像拼音 d", "du, Ende, oder"],
+    ["at the end, or before a consonant", "词尾或辅音前", "t", "读 t", "Hund, Kind, und, Geld"],
+    ["dt", "dt", "t", "读 t", "Stadt, verwandt"]] },
+  { L: "F", r: [
+    ["f, ff", "f、ff", "f", "读 f", "fünf, Kaffee, offen"],
+    ["pf", "pf", "p and f together", "p 和 f 连读", "Apfel, Kopf, Pferd"],
+    ["ph (Greek words)", "ph（希腊语来源的词）", "f", "读 f", "Physik, Alphabet, Philosophie"]] },
+  { L: "G", r: [
+    ["g", "g", "always hard, as in “go”", "永远像拼音 g，不读英语 gem 的 g", "gut, Auge, Garten, sagen"],
+    ["at the end, or before a consonant", "词尾或辅音前", "k", "读 k", "Tag, Weg, Berg, sagt"],
+    ["-ig at the end", "词尾 -ig", "like -ich (back to g before a vowel: Könige)", "读 -ich（后面加元音又读 g：Könige）", "König, richtig, zwanzig, ruhig"],
+    ["ng", "ng", "one sound, as in “singer” (no g)", "像拼音 -ng，不单独读 g", "singen, lang, Zeitung, Hunger"],
+    ["in French words", "法语外来词", "like <i>s</i> in “vision”", "像英语 vision 的 s", "Garage, Etage, Genie"]] },
+  { L: "H", r: [
+    ["h at the start of a syllable", "音节开头的 h", "h, lighter than in English", "读 h，比拼音 h 轻，没有摩擦", "Haus, Hand, woher"],
+    ["h after a vowel", "元音后的 h", "silent: the vowel is long", "不发音，表示前面是长音", "Uhr, Sohn, sehen, fahren"],
+    ["th, rh", "th、rh", "t, r (the h is silent)", "读 t、r（h 不发音）", "Theater, Thema, Rhein"]] },
+  { L: "J", r: [
+    ["j", "j", "like <i>y</i> in “yes”", "像拼音 y", "ja, Jahr, jung, Januar"],
+    ["in borrowed words", "外来词", "as in the source language", "按原语言读", "Job, Jeans, Journalist"]] },
+  { L: "K", r: [
+    ["k", "k", "k with a puff of air", "送气，像拼音 k", "Kind, Kaffee, Kopf"],
+    ["kn", "kn", "both letters spoken (not like English “knee”)", "k 和 n 都要读（不像英语 knee）", "Knie, Knopf, Knochen"]] },
+  { L: "L", r: [
+    ["l", "l", "always a clear l, also at the end", "永远是清晰的 l，词尾也一样", "Licht, alt, Ball, viel"]] },
+  { L: "M", r: [
+    ["m", "m", "m", "像拼音 m", "Mann, Name, kommen"]] },
+  { L: "N", r: [
+    ["n", "n", "n", "像拼音 n", "neu, Hand, nein"],
+    ["ng", "ng", "one sound, as in “singer”", "像拼音 -ng", "singen, jung, Zeitung"],
+    ["nk", "nk", "“ng” + k", "读 ng + k", "danke, trinken, Bank"]] },
+  { L: "P", r: [
+    ["p", "p", "p with a puff of air", "送气，像拼音 p", "Post, Papier, Suppe"],
+    ["pf", "pf", "p and f together", "p 和 f 连读", "Apfel, Pferd"],
+    ["ps at the start", "词首的 ps", "both letters spoken", "两个字母都读", "Psychologie, Psalm"]] },
+  { L: "Q", r: [
+    ["qu", "qu", "kv (not kw)", "读 kv（不是英语的 kw）", "Qualität, bequem, Quatsch, Quelle"]] },
+  { L: "R", r: [
+    ["r at the start of a syllable or after a consonant", "音节开头或辅音后的 r", "in the throat, like a soft gargle (a rolled r is fine too)", "喉咙后面发，像轻轻漱口（舌尖颤音也可以）", "rot, Reise, Brot, fahren"],
+    ["r after a long vowel, at the end", "长元音后、词尾的 r", "a soft “a”", "弱化成“啊”，不卷舌", "Uhr, mir, vier, Tür"],
+    ["-er at the end", "词尾 -er", "a soft “a”", "弱化成“啊”", "Vater, Lehrer, besser"]] },
+  { L: "S", r: [
+    ["s before a vowel", "元音前的 s", "z as in “zoo”", "浊音，像英语 zoo 的 z", "Sonne, sieben, lesen, Hose"],
+    ["s at the end, or before a consonant", "词尾或辅音前", "s", "清音 s", "Haus, Glas, ist, Fenster"],
+    ["sp, st at the start of a word or word part", "词首或词干开头的 sp、st", "shp, sht", "读 shp、sht", "sprechen, Stadt, verstehen, Bleistift"],
+    ["sch", "sch", "sh, with rounded lips", "像拼音 sh，嘴唇撅圆", "Schule, Fisch, schön"],
+    ["tsch", "tsch", "like <i>ch</i> in “church”", "像英语 church 的 ch", "Deutsch, tschüss"],
+    ["ss", "ss", "sharp s; the vowel before is short", "清音 s，前面是短元音", "essen, Wasser, muss"]] },
+  { L: "T", r: [
+    ["t", "t", "t with a puff of air", "送气，像拼音 t", "Tag, Tisch, Tante"],
+    ["th", "th", "t", "读 t", "Theater, Thema"],
+    ["tz", "tz", "ts; the vowel before is short", "读 ts（拼音 c），前面是短元音", "Katze, jetzt, Platz"],
+    ["-tion", "-tion", "“tsyohn”", "读“tsiōn”", "Station, Information, Nation"]] },
+  { L: "V", r: [
+    ["v in German words", "德语本族词", "f", "读 f", "Vater, viel, vier, von, Vogel"],
+    ["v in borrowed words", "外来词", "v", "读英语的 v", "Vase, Video, Klavier, November"],
+    ["v at the end", "词尾的 v", "f", "读 f", "aktiv, Motiv, positiv"]] },
+  { L: "W", r: [
+    ["w", "w", "like English v", "读英语的 v（上齿碰下唇），不是拼音 w", "Wasser, wie, Wein, Schwester"]] },
+  { L: "X", r: [
+    ["x", "x", "ks", "读 ks", "Taxi, Text, Hexe"],
+    ["chs, ks, cks", "chs、ks、cks", "the same ks", "同样读 ks", "sechs, links, Klecks"]] },
+  { L: "Z", r: [
+    ["z", "z", "always ts, as in “cats”", "永远读 ts（拼音 c）", "Zeit, zehn, Pizza, Herz"],
+    ["tz", "tz", "the same ts, after a short vowel", "同样读 ts，前面是短元音", "Katze, Platz"]] },
+  { L: "ß", r: [
+    ["ß", "ß", "a sharp s, after a long vowel or ei, au, eu", "清音 s，前面是长元音或 ei、au、eu", "Straße, Fuß, heißen, außen"],
+    ["ss or ß?", "ss 还是 ß？", "the spelling shows the vowel: ss short, ß long", "写法告诉你元音长短：ss 前短，ß 前长", "Fluss, Fuß, Masse, Maße"]] }
+];

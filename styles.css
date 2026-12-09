@@ -317,3 +317,33 @@ body.no-zh .zh,body.no-zh .zhx{display:none !important}
 .abc-opt.wrong{border-color:var(--die);background:color-mix(in srgb,var(--die) 15%,var(--panel-2))}
 .abc-score{color:var(--muted);font-size:.9rem}
 .abc-qnext[hidden]{display:none}
+
+/* pronunciation rules (alphabet tab) */
+.pr h4{margin:18px 0 8px;font-size:1rem}
+.pr h4 .zh-inline,.pr h5 .zh-inline{margin-left:8px}
+.pr-general{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:12px}
+.pr-general li{font-size:.93rem}
+.pr-general li::marker{font-weight:700;color:var(--muted)}
+.pr-exs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.pr-ex{font:inherit;font-size:.85rem;font-weight:600;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
+.pr-ex:hover{border-color:var(--accent)}
+.pr-ex.speaking{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pr-index{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.pr-jump{font:600 .85rem/1 var(--sans);min-width:2em;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.pr-jump.v{background:var(--panel-2)}
+.pr-jump:hover{border-color:var(--accent)}
+.pr-group{margin:16px 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pr-row{display:grid;grid-template-columns:3.2rem 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.pr-row.flash{animation:prflash 1.2s ease}
+@keyframes prflash{from{background:color-mix(in srgb,var(--accent) 25%,transparent)}to{background:transparent}}
+.pr-letter{align-self:start;font-size:1.5rem;margin:0}
+.pr-rules{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pr-rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:4px 14px;align-items:start}
+.pr-rule .pr-exs{margin-top:0}
+.pr-where{font-weight:600;font-size:.9rem}
+.pr-sound{font-size:.9rem}
+.pr-arrow{color:var(--muted)}
+@media (max-width:699px){
+  .pr-row{grid-template-columns:2.4rem 1fr}
+  .pr-rule{grid-template-columns:1fr}
+}
