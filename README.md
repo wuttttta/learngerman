@@ -10,6 +10,7 @@ An interactive, zero-dependency German learning site.
 1. **Satzbau** — sentence structure: SVO, the V2 rule, TeKaMoLo, modal verbs, separable verbs, subordinate clauses, questions.
 2. **Zeitformen** — the six German tenses (Präsens, Perfekt, Präteritum, Plusquamperfekt, Futur I & II) with conjugation tables.
 3. **Die vier Fälle** — the four cases and the definite-article table.
+4. **Wortbildung** — compound words: the last piece is the head, linking letters (Fugenlaute), and a ladder from 2-piece words up to the 63-letter *Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz*.
 
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.

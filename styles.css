@@ -62,7 +62,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
   display:grid;place-items:center;font-size:.9rem}
 .ex .play:hover{border-color:var(--accent)}
 .ex .play.playing{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.de{font-size:1.18rem;line-height:1.7;padding-right:40px;font-weight:500}
+.de{font-size:1.18rem;line-height:1.7;padding-right:40px;font-weight:500;overflow-wrap:break-word}
 .w{cursor:pointer;border-radius:5px;padding:0 1px;transition:background .1s,color .1s}
 .w:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}
 .w.speaking{background:var(--accent);color:var(--accent-ink)}
@@ -79,6 +79,9 @@ th{color:var(--muted);font-weight:600;font-size:.82rem;background:var(--panel-2)
 td.form{cursor:pointer;font-weight:500}
 td.form:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 td.form.speaking{background:var(--accent);color:var(--accent-ink)}
+/* linking letter (Fugenlaut) inside compound breakdowns */
+.fuge{font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--accent) 38%,transparent);
+  border-radius:4px;padding:0 3px}
 td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 
 .foot{color:var(--muted);font-size:.82rem;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}

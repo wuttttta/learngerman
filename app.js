@@ -207,6 +207,180 @@ const LESSONS = [
       },
       { type: "ex", de: "Übung macht den Meister.", en: "Practice makes perfect.", note: "Literally: practice makes the master." }
     ]
+  },
+
+  /* ========================= WORD CONSTRUCTION ========================= */
+  {
+    id: "wortbildung",
+    title: "Wortbildung",
+    nav: "④ Word construction",
+    intro: "German loves gluing words together. Where English says “the key to the front door of the house”, German just says Haustürschlüssel. These compounds (Komposita) look scary, but they're built from pieces you already know. Learn to take them apart and even the monsters at the bottom of this page become readable.",
+    blocks: [
+      {
+        type: "rule",
+        num: "1",
+        title: "Read it right to left — the last word is the boss",
+        body: "In a compound the <b>last piece is the head</b> (das Grundwort). It says <b>what the thing is</b>, and it decides the <b>gender</b> of the whole word. Every piece before it just narrows it down: a <i>Blumentopf</i> is a kind of <b>pot</b>, a <i>Topfblume</i> is a kind of <b>flower</b>. Swap the order and you get a different thing — and maybe a different <code>der/die/das</code>."
+      },
+      {
+        type: "table", caption: "Same pieces, different boss", head: ["Word", "Pieces", "What it is"], speakCol: 0,
+        rows: [
+          ["der Blumentopf", "die Blume<span class=\"fuge\">n</span> + <b>der Topf</b>", "a flower pot — a kind of pot"],
+          ["die Topfblume", "der Topf + <b>die Blume</b>", "a potted plant — a kind of flower"],
+          ["die Bierflasche", "das Bier + <b>die Flasche</b>", "a beer bottle — a kind of bottle"],
+          ["das Flaschenbier", "die Flasche<span class=\"fuge\">n</span> + <b>das Bier</b>", "bottled beer — a kind of beer"]
+        ]
+      },
+      { type: "ex", de: "Die Bierflasche ist leer.", en: "The beer bottle is empty.", note: "<i>die</i> Bierflasche, because the boss is <i>die</i> Flasche. The first piece (das Bier) has no say in the gender." },
+
+      {
+        type: "rule",
+        num: "2",
+        title: "The glue: linking letters (Fugenlaute)",
+        body: "Often a small sound slips in between the pieces — the <b>Fugenlaut</b> (“joint sound”). The most common is <b>-s-</b>: after anything ending in <code>-ung</code>, <code>-heit</code>, <code>-keit</code>, <code>-schaft</code>, <code>-ion</code> or <code>-tät</code> it is almost always there. Feminine words ending in <i>-e</i> often add <b>-n-</b>. There's no perfect rule for the rest — you learn them by ear, so tap and listen."
+      },
+      {
+        type: "table", caption: "Spot the glue", head: ["Word", "Pieces", "Meaning"], speakCol: 0,
+        rows: [
+          ["der Geburtstag", "Geburt + <span class=\"fuge\">s</span> + Tag", "birthday (“birth's day”)"],
+          ["das Arbeitszimmer", "Arbeit + <span class=\"fuge\">s</span> + Zimmer", "study, home office (“work room”)"],
+          ["die Zeitungsseite", "Zeitung + <span class=\"fuge\">s</span> + Seite", "newspaper page (-ung → s)"],
+          ["der Sonnenschein", "Sonne + <span class=\"fuge\">n</span> + Schein", "sunshine"],
+          ["die Straßenbahn", "Straße + <span class=\"fuge\">n</span> + Bahn", "tram (“street railway”)"],
+          ["das Kinderzimmer", "Kind + <span class=\"fuge\">er</span> + Zimmer", "children's room"],
+          ["die Hundehütte", "Hund + <span class=\"fuge\">e</span> + Hütte", "doghouse, kennel"],
+          ["das Schulbuch", "Schul<s>e</s> + Buch", "school book — here a letter <i>drops</i> instead"]
+        ]
+      },
+      { type: "ex", de: "Ich habe morgen Geburtstag.", en: "It's my birthday tomorrow.", note: "Literally “I have birthday tomorrow” — that's how Germans say it." },
+      { type: "ex", de: "Auf der Autobahn gibt es oft keine Geschwindigkeitsbegrenzung.", en: "On the Autobahn there is often no speed limit.", note: "Long, but only <b>two</b> pieces: Geschwindigkeit + <span class=\"fuge\">s</span> + Begrenzung. Each piece is already long because it's built with suffixes (geschwind-ig-<b>keit</b>, be-grenz-<b>ung</b>) — and after <code>-keit</code> the <span class=\"fuge\">s</span> is automatic." },
+
+      {
+        type: "rule",
+        num: "🪜",
+        title: "The ladder, rung 1 — two pieces",
+        body: "Now let's climb. Every word below is built from smaller words — read the <b>literal</b> column out loud and the real meaning usually makes sense. Tap any word to hear it."
+      },
+      {
+        type: "table", caption: "2 pieces", head: ["Word", "Pieces", "Literally", "Meaning"], speakCol: 0,
+        rows: [
+          ["der Handschuh", "Hand + Schuh", "hand-shoe", "glove"],
+          ["der Kühlschrank", "kühl + Schrank", "cool-cupboard", "fridge"],
+          ["der Fußball", "Fuß + Ball", "foot-ball", "football, soccer"],
+          ["das Flugzeug", "Flug + Zeug", "flight-stuff", "aeroplane"],
+          ["die Glühbirne", "glüh(en) + Birne", "glow-pear", "light bulb"],
+          ["die Schildkröte", "Schild + Kröte", "shield-toad", "tortoise, turtle"]
+        ]
+      },
+      { type: "ex", de: "Im Winter trage ich Handschuhe.", en: "In winter I wear gloves.", note: "The first piece doesn't have to be a noun: <i>kühl</i> is an adjective (cool), <i>glüh-</i> is the stem of the verb <i>glühen</i> (to glow)." },
+
+      {
+        type: "rule",
+        num: "🪜",
+        title: "Rung 2 — three pieces",
+        body: "Add one more piece in front and the word just gets more specific. Notice how these grow out of the two-piece words above: <i>Handschuh</i> → <i>Handschuhfach</i>."
+      },
+      {
+        type: "table", caption: "3 pieces", head: ["Word", "Pieces", "Literally", "Meaning"], speakCol: 0,
+        rows: [
+          ["der Haustürschlüssel", "Haus + Tür + Schlüssel", "house-door-key", "front-door key"],
+          ["das Handschuhfach", "Hand + Schuh + Fach", "hand-shoe-compartment", "glove compartment (in a car)"],
+          ["der Kühlschrankmagnet", "kühl + Schrank + Magnet", "cool-cupboard-magnet", "fridge magnet"],
+          ["der Fußballspieler", "Fuß + Ball + Spieler", "foot-ball-player", "football player"],
+          ["das Lebensmittelgeschäft", "Leben + <span class=\"fuge\">s</span> + Mittel + Geschäft", "life-means-shop", "grocery store"]
+        ]
+      },
+      { type: "ex", de: "Wo ist mein Haustürschlüssel?", en: "Where is my front-door key?", note: "<i>der</i> Haustürschlüssel — das Haus and die Tür don't matter, the boss is <i>der</i> Schlüssel." },
+
+      {
+        type: "rule",
+        num: "🪜",
+        title: "Rung 3 — four pieces",
+        body: "This is everyday German: you'll see words like these on signs, forms and letters from your insurance company. Read them right to left: a <i>Kraftfahrzeugversicherung</i> is an <b>insurance</b> — for a <b>Kraftfahrzeug</b> (motor vehicle)."
+      },
+      {
+        type: "table", caption: "4 pieces", head: ["Word", "Pieces", "Literally", "Meaning"], speakCol: 0,
+        rows: [
+          ["die Kraftfahrzeugversicherung", "Kraft + Fahr + Zeug + Versicherung", "power-drive-stuff-insurance", "car insurance (Kraftfahrzeug = motor vehicle, “Kfz”)"],
+          ["die Straßenbahnhaltestelle", "Straße + <span class=\"fuge\">n</span> + Bahn + Halt<span class=\"fuge\">e</span> + Stelle", "street-railway-stop-place", "tram stop"],
+          ["die Fußballweltmeisterschaft", "Fuß + Ball + Welt + Meisterschaft", "foot-ball-world-mastership", "the football World Cup"]
+        ]
+      },
+      { type: "ex", de: "Die Straßenbahnhaltestelle ist gleich um die Ecke.", en: "The tram stop is just around the corner." },
+
+      {
+        type: "rule",
+        num: "🪜",
+        title: "Rung 4 — six pieces",
+        body: "Now it starts to get silly — but these are real words people actually use. Find the boss at the end first, then peel the pieces off the front one by one."
+      },
+      {
+        type: "table", caption: "6 pieces", head: ["Word", "Pieces", "Meaning"], speakCol: 0,
+        rows: [
+          ["die Kraftfahrzeughaftpflichtversicherung", "Kraft + Fahr + Zeug + Haft + Pflicht + Versicherung", "third-party car insurance (Haftpflicht = liability). 36 letters — Germans just say “Kfz-Haftpflicht”."],
+          ["das Fußballweltmeisterschaftsendspiel", "Fuß + Ball + Welt + Meisterschaft + <span class=\"fuge\">s</span> + End + Spiel", "the World Cup final (“end-game”). Note the <span class=\"fuge\">s</span> after <code>-schaft</code>."]
+        ]
+      },
+
+      {
+        type: "rule",
+        num: "🚢",
+        title: "The famous monster: Donaudampfschifffahrtsgesellschaft",
+        body: "Every German knows this one. It was a real company: the <b>Danube Steamship Company</b>, founded in Vienna in 1829. Press ▶ and let your browser have a go. Spot the <b>three f's</b> in a row: <i>Schiff</i> + <i>Fahrt</i> keeps every letter (since the 1996 spelling reform)."
+      },
+      { type: "ex", de: "die Donaudampfschifffahrtsgesellschaft", en: "the Danube Steamship Company", note: "Donau + Dampf + Schiff + Fahrt + <span class=\"fuge\">s</span> + Gesellschaft<br>Literally: “Danube-steam-ship-voyage-company”. 34 letters." },
+      {
+        type: "table", caption: "Take it apart — tap each piece", head: ["Piece", "Meaning"], speakCol: 0,
+        rows: [
+          ["Donau", "the Danube (river)"],
+          ["Dampf", "steam"],
+          ["Schiff", "ship"],
+          ["Fahrt", "trip, voyage"],
+          ["Gesellschaft", "company, society — the boss (die Gesellschaft, so: die)"]
+        ]
+      },
+      { type: "ex", de: "der Donaudampfschifffahrtsgesellschaftskapitän", en: "the captain of the Danube Steamship Company", note: "German kids turn this into a game: just keep adding pieces. Add <i>der Kapitän</i> and the word becomes <b>der</b> — the new last piece is the boss now. (-schaft → <span class=\"fuge\">s</span>, as always.)" },
+      { type: "ex", de: "die Donaudampfschifffahrtsgesellschaftskapitänsmütze", en: "the cap of the captain of the Danube Steamship Company", note: "One more piece, <i>die Mütze</i> (cap), and it's <b>die</b> again. 48 letters, and the game can go on forever." },
+
+      {
+        type: "rule",
+        num: "🏆",
+        title: "The legend: 63 letters",
+        body: "The champion. This was the name of a real law in the state of <b>Mecklenburg-Vorpommern</b> (1999) about monitoring how beef is labelled. The law was repealed in 2013, and the word died with it — but it lives on here. Good luck, speech engine. 😄"
+      },
+      { type: "ex", de: "das Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz", en: "the law on delegating the task of monitoring beef labelling", note: "Rind + Fleisch + Etikettierung + <span class=\"fuge\">s</span> + Überwachung + <span class=\"fuge\">s</span> + Aufgabe<span class=\"fuge\">n</span> + Übertragung + <span class=\"fuge\">s</span> + Gesetz<br>Literally: “cattle-meat-labelling-monitoring-tasks-transfer-law”." },
+      {
+        type: "table", caption: "Take it apart — read it right to left", head: ["Piece", "Meaning"], speakCol: 0,
+        rows: [
+          ["Rindfleisch", "beef (Rind = cattle, Fleisch = meat)"],
+          ["Etikettierung", "labelling"],
+          ["Überwachung", "monitoring, supervision"],
+          ["Aufgaben", "tasks (plural of die Aufgabe)"],
+          ["Übertragung", "transfer, delegation"],
+          ["Gesetz", "law — the boss (das Gesetz, so: das)"]
+        ]
+      },
+      { type: "ex", de: "Das ist ein Gesetz.", en: "That is a law.", note: "Read it right to left and it's simple: it's a <b>law</b> → about <b>transferring</b> → the <b>tasks</b> → of <b>monitoring</b> → the <b>labelling</b> → of <b>beef</b>." },
+
+      {
+        type: "rule",
+        num: "3",
+        title: "Make your own — Germans do it all the time",
+        body: "Compounds aren't a fixed list: Germans invent new ones on the spot, and some have become little poems. If you meet a word you can't find in the dictionary, cut it up from the right. Here are a few favourites — tap to hear them."
+      },
+      {
+        type: "table", caption: "Compounds with a wink", head: ["Word", "Literally", "Meaning"], speakCol: 0,
+        rows: [
+          ["der Kummerspeck", "grief-bacon", "the weight you put on from comfort eating"],
+          ["der Ohrwurm", "ear-worm", "a song stuck in your head"],
+          ["der Treppenwitz", "staircase-joke", "the perfect reply you think of too late"],
+          ["das Drachenfutter", "dragon-food", "a peace offering for an angry partner"],
+          ["die Schnapsidee", "schnapps-idea", "a crazy idea (that seemed good after a drink)"],
+          ["der Handschuhschneeballwerfer", "glove-snowball-thrower", "a coward who attacks from a safe distance"]
+        ]
+      },
+      { type: "ex", de: "Ich habe seit Tagen einen Ohrwurm.", en: "I've had a song stuck in my head for days." }
+    ]
   }
 ];
 
