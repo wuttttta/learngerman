@@ -58,7 +58,7 @@ const ALPHABET = [
   ["Z", "tsett", "tsɛt", "Always <i>ts</i>, as in “cats”: <i>Zeit</i> = “tsite”.", "永远读 ts，像拼音 c（猜）：Zeit 读作“tsait”。",
     [["die Zeit", "time", "时间"], ["zehn", "ten", "十"], ["die Pizza", "pizza", "披萨"]]],
   ["Ä", "eh (a-umlaut)", "ɛː", "Like <i>e</i> in “bed”; long, like “air” without the r.", "像英语 bed 的 e；长音像英语 air（不带 r）。",
-    [["der Käse", "cheese", "奶酪"], ["die Äpfel", "apples", "苹果（复数）"], ["spät", "late", "晚"]]],
+    [["der Käse", "cheese", "奶酪"], ["der Bär", "bear", "熊"], ["spät", "late", "晚"]]],
   ["Ö", "ö (o-umlaut)", "øː", "Say “ay” as in “day”, then round your lips as for “oh”. No English sound like it.", "先发“诶”的音，再把嘴唇撅圆像发“哦”。英语和汉语里都没有这个音。",
     [["schön", "beautiful", "美丽"], ["hören", "to hear", "听"], ["Österreich", "Austria", "奥地利"]]],
   ["Ü", "ü (u-umlaut)", "yː", "Say “ee”, then round your lips as for “oo”. It's the <i>ü</i> of Chinese pinyin (绿 lǜ, 鱼 yú).", "就是拼音的 ü（绿 lǜ、鱼 yú）！先发 i，嘴唇撅圆。",
@@ -103,7 +103,7 @@ const ABC_PRACTICE = [
   { id: "vow", en: "ei · ie · eu · au", zh: "复合元音", words: [
     ["drei", "three", "三"], ["die Zeit", "time", "时间"], ["der Wein", "wine", "葡萄酒"], ["vier", "four", "四"],
     ["der Brief", "letter", "信"], ["die Liebe", "love", "爱"], ["heute", "today", "今天"], ["der Freund", "friend", "朋友"],
-    ["die Häuser", "houses", "房子（复数）"], ["die Frau", "woman", "女士"], ["das Haus", "house", "房子"], ["das Auge", "eye", "眼睛"]] },
+    ["der Läufer", "runner", "跑步者"], ["die Frau", "woman", "女士"], ["das Haus", "house", "房子"], ["das Auge", "eye", "眼睛"]] },
   { id: "z", en: "z · tz · pf", zh: "", words: [
     ["zehn", "ten", "十"], ["der Zug", "train", "火车"], ["das Zimmer", "room", "房间"], ["die Katze", "cat", "猫"],
     ["jetzt", "now", "现在"], ["der Platz", "seat, square", "位置；广场"], ["der Apfel", "apple", "苹果"], ["der Kopf", "head", "头"],
@@ -154,15 +154,16 @@ const ABC_PAIRS = [
   [["Zahl", "number", "数字"], ["Saal", "hall", "大厅"]],
   [["Zeit", "time", "时间"], ["seit", "since", "自从"]],
   [["wir", "we", "我们"], ["vier", "four", "四"]],
-  [["dich", "you", "你（宾格）"], ["Dach", "roof", "屋顶"]],
+  [["Lücke", "gap", "空隙"], ["Locke", "curl", "卷发"]],
   [["reisen", "to travel", "旅行"], ["reißen", "to tear", "撕"]],
   [["Ecke", "corner", "角落"], ["Echse", "lizard", "蜥蜴"]],
   [["Kasse", "till", "收银台"], ["Gasse", "alley", "小巷"]],
   [["Tank", "tank", "油箱"], ["Dank", "thanks", "感谢"]],
-  [["Mann", "man", "男人"], ["Mond", "moon", "月亮"]],
+  [["Miete", "rent", "房租"], ["Mitte", "middle", "中间"]],
   [["Hund", "dog", "狗"], ["Hand", "hand", "手"]]
 ];
 
 if (typeof ZH !== "undefined") {
+  ZH.intros = ZH.intros || {};
   ZH.intros.alphabet = "从这里开始：德语的 30 个字母，每个都可以点击听读音，并附有发音说明和例词。下面有德语和汉语拼音的发音对照、可以把任何单词拼读出来的工具，以及两种练习：先自己大声读单词，再点击核对；或者听一个词，选出你听到的是哪一个。";
 }

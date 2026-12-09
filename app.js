@@ -603,6 +603,7 @@ function renderExample(ex) {
 
   const de = document.createElement("div");
   de.className = "de";
+  de.lang = "de";
   const tokens = tokenize(ex.de);
   const spans = tokens.map(t => {
     const s = document.createElement("span");
@@ -697,12 +698,17 @@ function renderTable(t) {
       if (speakable) {
         td.className = "form";
         td.textContent = cell;
+        td.lang = "de";
         td.title = "Tap to hear";
-        td.addEventListener("click", () => {
+        td.tabIndex = 0;
+        td.setAttribute("role", "button");
+        const say = () => {
           clearSpeaking();
           td.classList.add("speaking");
           speak(cleanWord(cell), null, () => td.classList.remove("speaking"));
-        });
+        };
+        td.addEventListener("click", say);
+        td.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); say(); } });
       } else {
         td.innerHTML = cell;
         const z = !t.noZh && (zhOf("cells", cell) || zhOf("sounds", cell.replace(/<[^>]+>/g, "")));
@@ -737,6 +743,7 @@ function speakButton(cls, say, build) {
   b.type = "button";
   b.className = cls;
   b.title = "Tap to hear";
+  b.lang = "de";
   build(b);
   b.addEventListener("click", () => {
     clearSpeaking();
@@ -1302,6 +1309,7 @@ function abcWord(cls, [de, en, zh]) {
     } else w.textContent = de;
     const mean = document.createElement("span");
     mean.className = "abc-mean";
+    mean.lang = "en";
     mean.textContent = en;
     if (zh) mean.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + zh;
     b.append(w, mean);
@@ -1610,7 +1618,7 @@ function renderAlphabet() {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "abc-opt";
-      const de = document.createElement("span"); de.className = "abc-de"; de.textContent = w[0];
+      const de = document.createElement("span"); de.className = "abc-de"; de.lang = "de"; de.textContent = w[0];
       const m = document.createElement("span"); m.className = "abc-mean"; m.hidden = true; m.textContent = w[1];
       if (w[2]) m.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + w[2];
       b.append(de, m);
@@ -1625,7 +1633,8 @@ function renderAlphabet() {
           if (w !== target) opts.querySelectorAll(".abc-opt")[pair.indexOf(target)].classList.add("right");
           showScore();
           qNext.hidden = false;
-          toast(w === target ? "Richtig! ✓ 对了" : "It was “" + target[0] + "” · 是 " + target[0]);
+          const zhOn = !document.body.classList.contains("no-zh");
+          toast(w === target ? "Richtig! ✓" + (zhOn ? " 对了" : "") : "It was “" + target[0] + "”" + (zhOn ? " · 是 " + target[0] : ""));
         }
         clearSpeaking();
         speak(w[0]);
