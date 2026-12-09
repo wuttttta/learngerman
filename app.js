@@ -1450,12 +1450,12 @@ function abcMeaning(w) {
   return (typeof PRON_MEAN !== "undefined" && PRON_MEAN[w]) || abcMeanings.get(w) || null;
 }
 
-// tappable example words, each with its article (nouns) and its English and Chinese meaning; speaks the word itself
+// tappable example words, each with its article (nouns) and its English and Chinese meaning;
+// a tap speaks what is shown, article included, so it can be repeated after
 function prExamples(list) {
   const ex = document.createElement("div");
   ex.className = "pr-exs";
-  list.split(/,\s*/).forEach(w => ex.appendChild(speakButton("pr-ex", w, b => {
-    const m = abcMeaning(w);
+  list.split(/,\s*/).forEach(w => { const m = abcMeaning(w); ex.appendChild(speakButton("pr-ex", m ? m[0] : w, b => {
     const top = document.createElement("span");
     top.className = "pr-ex-de";
     const art = m && m[0].match(/^(der|die|das) /);
@@ -1475,7 +1475,7 @@ function prExamples(list) {
       mean.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + m[2];
       b.appendChild(mean);
     }
-  })));
+  })); });
   return ex;
 }
 
