@@ -390,6 +390,85 @@ const LESSONS = [
     nav: "⑤ Dictionary",
     intro: "The everyday words you'll meet first, each with real example sentences. Search in German or English, filter by word type, and tap anything to hear it.",
     blocks: [ { type: "dict" } ]
+  },
+
+  /* ======================== ENGLISH LOOK-ALIKES ======================== */
+  {
+    id: "aehnlich",
+    title: "Ähnliche Wörter",
+    nav: "⑥ English look-alikes",
+    intro: "German and English are sisters, so you already know thousands of German words. Many are spelled exactly like English. Many more turn into English with one small, regular change. But watch out for false friends: words that look English and mean something else.",
+    blocks: [
+      {
+        type: "rule",
+        num: "1",
+        title: "Four ways a German word becomes English",
+        body: "<b>Spelled the same:</b> just read it. <b>Drop -e or -en:</b> the German ending falls off. <b>A regular ending:</b> -ität becomes -ity, -ik becomes -ic, and so on. <b>English spelling:</b> k and z become c, sch becomes sh, f sometimes becomes ph, and umlauts lose their dots. Some words need two of these changes."
+      },
+      {
+        type: "table", caption: "How it works", head: ["Way", "German", "English"], speakCol: 1,
+        rows: [
+          ["spelled the same", "die Hand", "hand"],
+          ["spelled the same", "der Name", "name"],
+          ["-e off", "die Lampe", "lamp"],
+          ["-e off", "das Ende", "end"],
+          ["-e off + k → c", "die Klasse", "class"],
+          ["k → c", "die Kamera", "camera"],
+          ["k, z → c", "das Konzert", "concert"],
+          ["sch → sh", "der Fisch", "fish"],
+          ["f → ph", "das Foto", "photo"]
+        ]
+      },
+      {
+        type: "table", caption: "Regular endings", head: ["German ending", "German", "English"], speakCol: 1,
+        rows: [
+          ["-ität → -ity", "die Universität", "university"],
+          ["-ik → -ic", "die Musik", "music"],
+          ["-ur → -ure", "die Kultur", "culture"],
+          ["-ie → -y", "die Philosophie", "philosophy"],
+          ["-ismus → -ism", "der Tourismus", "tourism"],
+          ["-enz → -ence", "die Konferenz", "conference"],
+          ["-anz → -ance", "die Distanz", "distance"],
+          ["-ös → -ous", "nervös", "nervous"],
+          ["-iv → -ive", "positiv", "positive"],
+          ["-ell → -al", "generell", "general"],
+          ["-isch → -ical", "typisch", "typical"],
+          ["-ieren → (gone)", "investieren", "to invest"]
+        ]
+      },
+      { type: "ex", de: "Die Musik im Konzert war fantastisch.", en: "The music at the concert was fantastic.", note: "Musik (-ik → -ic), Konzert (k, z → c), fantastisch (-isch → -ic). Three look-alikes in one sentence." },
+
+      {
+        type: "rule",
+        num: "2",
+        title: "False friends (falsche Freunde)",
+        body: "Some words look English but mean something completely different. The list below marks these as <b>false friends</b>. Here are the classics. Learn them before they embarrass you!"
+      },
+      {
+        type: "table", caption: "Looks English, isn't", head: ["German", "Looks like", "Really means"], speakCol: 0,
+        rows: [
+          ["das Gift", "gift", "poison"],
+          ["das Kind", "kind", "child"],
+          ["der Rat", "rat", "advice"],
+          ["der Chef", "chef", "boss"],
+          ["also", "also", "so, therefore"],
+          ["fast", "fast", "almost"],
+          ["bald", "bald", "soon"],
+          ["der Brief", "brief", "letter"],
+          ["die Art", "art", "kind, type"],
+          ["der Mist", "mist", "rubbish; damn!"]
+        ]
+      },
+      { type: "ex", de: "Ich bin fast fertig.", en: "I'm almost finished.", note: "Not “I'm fast finished”: <b>fast</b> = almost." },
+
+      {
+        type: "rule",
+        num: "3",
+        title: "Explore all of them",
+        body: "These are all the matches from the 46,000 most common German words, most common first. Tap the German word to hear it in German and the English word to hear it in English. Showing <b>Same meaning</b> by default; switch to <b>False friends</b> for the traps."
+      },
+      { type: "similar" }
+    ]
   }
 ];
 
@@ -398,6 +477,7 @@ const LESSONS = [
  * ------------------------------------------------------------------ */
 const synth = window.speechSynthesis;
 let deVoice = null;
+let enVoice = null; // for the English side of the look-alikes tab
 let slow = false;
 
 function pickVoice() {
@@ -407,6 +487,10 @@ function pickVoice() {
   deVoice =
     voices.find(v => /^de[-_]DE/i.test(v.lang)) ||
     voices.find(v => /^de/i.test(v.lang)) ||
+    null;
+  enVoice =
+    voices.find(v => /^en[-_]US/i.test(v.lang)) ||
+    voices.find(v => /^en/i.test(v.lang)) ||
     null;
   const state = document.getElementById("voiceState");
   if (!voices.length) { state.textContent = "…"; return; }
@@ -430,7 +514,7 @@ const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
 let iosHintShown = false;
 let currentUtterance = null; // keep a reference: Safari can drop onend for garbage-collected utterances
 
-function speak(text, onBoundary, onEnd) {
+function speak(text, onBoundary, onEnd, lang = "de-DE") {
   if (!synth) { toast("Speech not supported in this browser."); return; }
   if (!deVoice) pickVoice(); // iOS may not have listed its voices at page load
   if (IS_IOS && !iosHintShown) {
@@ -441,8 +525,9 @@ function speak(text, onBoundary, onEnd) {
   if (synth.speaking || synth.pending) synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   currentUtterance = u;
-  u.lang = "de-DE";
-  if (deVoice) u.voice = deVoice;
+  u.lang = lang;
+  const voice = lang.startsWith("en") ? enVoice : deVoice;
+  if (voice) u.voice = voice;
   u.rate = slow ? 0.65 : 0.95;
   u.pitch = 1;
   if (onBoundary) u.onboundary = onBoundary;
@@ -768,6 +853,139 @@ function renderDictionary() {
   return root;
 }
 
+/* ------------------------------------------------------------------ *
+ *  ENGLISH LOOK-ALIKES (data in similar.js, built by tools/build_similar.mjs)
+ * ------------------------------------------------------------------ */
+const SIM_FILTERS = [["1", "Same meaning"], ["0", "False friends"], ["-1", "Not checked"], ["all", "All"]];
+const SIM_PAGE = 60;
+let simRows = null; // parsed once
+
+function renderSimilar() {
+  const root = document.createElement("div");
+  root.className = "sim";
+  if (typeof SIMILAR === "undefined") { root.textContent = "Word list failed to load."; return root; }
+  if (!simRows) simRows = SIMILAR.rows.split("\n").map(l => {
+    const [de, en, r, rule, how, same] = l.split("|");
+    return { de, en: en || de, r: +r, how: SIMILAR.hows[+how], same: +same, plain: foldPlain(de), uml: foldUmlaut(de) };
+  });
+
+  const stat = document.createElement("div");
+  stat.className = "sim-stat";
+  const pct = document.createElement("b");
+  const tot = document.createElement("span");
+  stat.append(pct, tot);
+
+  const row = document.createElement("div");
+  row.className = "sim-row";
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "dict-search";
+  input.placeholder = "Search German or English…";
+  input.setAttribute("aria-label", "Search the look-alikes");
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  const minLbl = document.createElement("label");
+  minLbl.className = "sim-min";
+  const min = document.createElement("select");
+  [3, 4, 5, 6, 7, 8].forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n + "+ letters"; if (n === 4) o.selected = true; min.appendChild(o); });
+  min.setAttribute("aria-label", "Minimum word length");
+  minLbl.appendChild(min);
+  row.append(input, minLbl);
+
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Which matches");
+  let which = "1";
+  const chipEls = SIM_FILTERS.map(([key, label]) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (key === which ? " active" : "");
+    c.setAttribute("aria-pressed", String(key === which));
+    c.dataset.label = label;
+    c.addEventListener("click", () => {
+      which = key;
+      chipEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
+      apply();
+    });
+    chips.appendChild(c);
+    return c;
+  });
+
+  const list = document.createElement("ol");
+  list.className = "sim-list";
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "pill sim-more";
+  more.textContent = "Show more";
+
+  const foot = document.createElement("p");
+  foot.className = "sim-foot";
+  foot.innerHTML = 'From <a href="https://varie.lol/simile/#ende" target="_blank" rel="noopener">varie.lol/simile</a>. Word lists: <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (OpenSubtitles 2018, CC BY-SA 4.0), filtered through SCOWL. Meanings checked against <a href="https://freedict.org" target="_blank" rel="noopener">FreeDict</a>\'s German–English dictionary: a word it knows with another meaning is a false friend; one it doesn\'t know is “not checked”. Words appear in lower case, as in the frequency list. The number is the German word\'s frequency rank.';
+
+  root.append(stat, row, chips, list, more, foot);
+
+  let hits = [], shown = 0;
+  function card(h) {
+    const li = document.createElement("li");
+    li.className = "sim-card" + (h.same === 0 ? " false" : h.same === -1 ? " unk" : "");
+    if (h.same === 0) li.title = "False friend: the English word means something else";
+    else if (h.same === -1) li.title = "Not checked: the dictionary doesn't say";
+    const de = speakButton("sim-de", h.de, b => { b.textContent = h.de; });
+    const en = document.createElement("button");
+    en.type = "button";
+    en.className = "sim-en";
+    en.title = "Tap to hear (English)";
+    en.textContent = h.en;
+    en.addEventListener("click", () => {
+      clearSpeaking();
+      en.classList.add("speaking");
+      speak(h.en, null, () => en.classList.remove("speaking"), "en-US");
+    });
+    const arrow = document.createElement("span");
+    arrow.className = "sim-arrow";
+    arrow.textContent = "→";
+    const rank = document.createElement("small");
+    rank.textContent = "#" + h.r.toLocaleString("en-US");
+    const how = document.createElement("span");
+    how.className = "sim-how";
+    how.textContent = h.same === 0 ? h.how + " · false friend" : h.how;
+    li.append(de, arrow, en, rank, how);
+    return li;
+  }
+  function page() {
+    const frag = document.createDocumentFragment();
+    hits.slice(shown, shown + SIM_PAGE).forEach(h => frag.appendChild(card(h)));
+    list.appendChild(frag);
+    shown += SIM_PAGE;
+    more.hidden = shown >= hits.length;
+  }
+  function apply() {
+    const n = +min.value;
+    const pool = simRows.filter(h => h.de.length >= n);
+    pct.textContent = (pool.length / SIMILAR.poolByLen[n] * 100).toFixed(1) + "%";
+    tot.textContent = "of the " + SIMILAR.poolByLen[n].toLocaleString("en-US") + " most common German words with " + n + "+ letters are, or become, an English word: " + pool.length.toLocaleString("en-US") + " words.";
+    chipEls.forEach((c, i) => {
+      const key = SIM_FILTERS[i][0];
+      const cnt = key === "all" ? pool.length : pool.filter(h => h.same === +key).length;
+      c.textContent = c.dataset.label + " " + cnt.toLocaleString("en-US");
+    });
+    const raw = input.value.trim(), qPlain = foldPlain(raw), qUml = foldUmlaut(raw), qEn = raw.toLowerCase();
+    hits = pool.filter(h => (which === "all" || h.same === +which) &&
+      (!raw || h.plain.includes(qPlain) || h.uml.includes(qUml) || h.en.includes(qEn)));
+    list.innerHTML = "";
+    shown = 0;
+    page();
+    if (!hits.length) { const li = document.createElement("li"); li.className = "dict-empty"; li.textContent = "No word like that."; list.appendChild(li); }
+  }
+  let t;
+  input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 120); });
+  min.addEventListener("change", apply);
+  more.addEventListener("click", page);
+  apply();
+  return root;
+}
+
 function renderLesson(lesson) {
   app.innerHTML = "";
   const sec = document.createElement("section");
@@ -802,6 +1020,8 @@ function renderLesson(lesson) {
       (card || sec).appendChild(renderTable(b));
     } else if (b.type === "dict") {
       sec.appendChild(renderDictionary());
+    } else if (b.type === "similar") {
+      (card || sec).appendChild(renderSimilar());
     }
   });
 

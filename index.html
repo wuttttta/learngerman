@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deutsch lernen — Learn German</title>
-  <meta name="description" content="Interactive German lessons: sentence structure, tenses, cases, compound words, and a dictionary with example sentences. Tap any word to hear it spoken." />
+  <meta name="description" content="Interactive German lessons: sentence structure, tenses, cases, compound words, a dictionary with example sentences, and German words you already know from English. Tap any word to hear it spoken." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -30,13 +30,14 @@
   <main id="app" class="wrap"></main>
 
   <footer class="foot wrap">
-    <p>Built for learning. Speech uses your browser's built-in German voice (Web Speech API) — no account, nothing sent anywhere.</p>
+    <p>Built for learning. Speech uses your browser's built-in voices (Web Speech API) — no account, nothing sent anywhere.</p>
     <p class="hint" id="noVoiceHint" hidden>⚠️ No German voice found on this device. Words will still try to play, but for best results install a German (Deutsch) voice in your system / browser settings.</p>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="dictionary.js"></script>
+  <script src="similar.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

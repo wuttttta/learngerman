@@ -14,6 +14,8 @@ An interactive, zero-dependency German learning site.
 
 5. **Wörterbuch** — a searchable dictionary of ~250 everyday words (gender + plural, verb forms, comparatives) with example sentences. Data in `dictionary.js`.
 
+6. **Ähnliche Wörter** — German words you already know from English: spelled the same, -e/-en off, regular endings (-ität → -ity…), English spelling (k/z → c, sch → sh), plus false friends. The full list comes from [varie.lol/simile](https://varie.lol/simile/#ende), precomputed into `similar.js` by `tools/build_similar.mjs` (re-run it if simile's lists or rules change).
+
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
 
