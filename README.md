@@ -1,0 +1,26 @@
+# Deutsch lernen — Learn German
+
+An interactive, zero-dependency German learning site.
+
+- **Tap any word** to hear it spoken (browser Web Speech API, `de-DE` voice).
+- **▶ on a sentence** plays the whole thing and highlights each word as it's read.
+- **🐢 Slow** toggles a slower reading speed for learners.
+
+## Lessons
+1. **Satzbau** — sentence structure: SVO, the V2 rule, TeKaMoLo, modal verbs, separable verbs, subordinate clauses, questions.
+2. **Zeitformen** — the six German tenses (Präsens, Perfekt, Präteritum, Plusquamperfekt, Futur I & II) with conjugation tables.
+3. **Die vier Fälle** — the four cases and the definite-article table.
+
+## Stack
+Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
+
+## Run locally
+Just open `index.html`, or serve the folder:
+```
+python3 -m http.server 8000
+```
+
+## Notes on speech
+The German voice comes from the device/browser. Desktop Chrome and Android ship German voices;
+on some systems you may need to install a German (Deutsch) voice for best quality. If none is
+found the page shows a hint and still attempts playback.
