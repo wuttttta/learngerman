@@ -921,7 +921,7 @@ function renderSimilar() {
   if (typeof SIMILAR === "undefined") { root.textContent = "Word list failed to load."; return root; }
   if (!simRows) simRows = SIMILAR.rows.split("\n").map(l => {
     const [de, en, r, rule, how, same] = l.split("|");
-    return { de, en: en || de, r: +r, how: SIMILAR.hows[+how], same: +same, plain: foldPlain(de), uml: foldUmlaut(de) };
+    return { de, en: en || de, r: +r, how: SIMILAR.hows[+how], same: +same, plain: foldPlain(de), uml: foldUmlaut(de), zh: zhOf("sim", de) };
   });
 
   const stat = document.createElement("div");
@@ -935,7 +935,7 @@ function renderSimilar() {
   const input = document.createElement("input");
   input.type = "search";
   input.className = "dict-search";
-  input.placeholder = "Search German or English…";
+  input.placeholder = "Search German, English or 中文…";
   input.setAttribute("aria-label", "Search the look-alikes");
   input.autocomplete = "off";
   input.spellcheck = false;
@@ -1005,7 +1005,9 @@ function renderSimilar() {
     const how = document.createElement("span");
     how.className = "sim-how";
     how.textContent = h.same === 0 ? h.how + " · false friend" : h.how;
-    li.append(de, arrow, en, rank, how);
+    li.append(de, arrow, en, rank);
+    if (h.zh) li.appendChild(zhx("span", "", "sim-zh")).textContent = h.zh;
+    li.appendChild(how);
     return li;
   }
   function page() {
@@ -1027,7 +1029,7 @@ function renderSimilar() {
     });
     const raw = input.value.trim(), qPlain = foldPlain(raw), qUml = foldUmlaut(raw), qEn = raw.toLowerCase();
     hits = pool.filter(h => (which === "all" || h.same === +which) &&
-      (!raw || h.plain.includes(qPlain) || h.uml.includes(qUml) || h.en.includes(qEn)));
+      (!raw || h.plain.includes(qPlain) || h.uml.includes(qUml) || h.en.includes(qEn) || (h.zh && h.zh.includes(raw))));
     list.innerHTML = "";
     shown = 0;
     page();

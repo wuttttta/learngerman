@@ -147,6 +147,7 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 .sim-arrow{color:var(--muted)}
 .sim-card small{margin-left:auto;color:var(--muted);font-size:.7rem;font-variant-numeric:tabular-nums}
 .sim-how{flex-basis:100%;font-size:.72rem;color:var(--muted)}
+.sim-zh{flex-basis:100%;font-size:.85rem}
 .sim-more{display:block;margin:12px auto 0}
 .sim-foot{color:var(--muted);font-size:.76rem;margin:14px 0 0}
 .sim-foot a{color:inherit}
