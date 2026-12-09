@@ -469,6 +469,15 @@ const LESSONS = [
       },
       { type: "similar" }
     ]
+  },
+
+  /* ========================= COMMON SENTENCES ========================= */
+  {
+    id: "saetze",
+    title: "Alltagssätze",
+    nav: "⑦ Common sentences",
+    intro: "90 sentences you'll actually use, side by side with English. Tap any word to hear it, ▶ to hear the whole sentence, and use 🐢 Slow to hear it clearly. Under each sentence are the sounds to notice. Tap one to hear an example. Then press 🎧 Listen & repeat and say each sentence out loud after the voice.",
+    blocks: [ { type: "phrases" } ]
   }
 ];
 
@@ -986,7 +995,219 @@ function renderSimilar() {
   return root;
 }
 
+/* ------------------------------------------------------------------ *
+ *  COMMON SENTENCES (data + sound rules in sentences.js)
+ * ------------------------------------------------------------------ */
+let activeStop = null; // stops a running Listen & repeat when the tab changes
+const MAX_TIPS = 6;
+
+// the sound rules a sentence uses, each with the first word that shows it
+function soundTips(sentence) {
+  const words = sentence.split(/\s+/).map(cleanWord);
+  const tips = [];
+  for (const r of SOUND_RULES) {
+    const w = words.find(x => r.test(x.toLowerCase()));
+    if (w) tips.push({ r, w });
+    if (tips.length >= MAX_TIPS) break;
+  }
+  return tips;
+}
+
+function renderPhrases() {
+  const root = document.createElement("div");
+  root.className = "phr";
+  if (typeof SENTENCES === "undefined") { root.textContent = "Sentences failed to load."; return root; }
+
+  // how to read German: the sound key (same rules as the chips under each sentence)
+  const key = document.createElement("details");
+  key.className = "block phr-key";
+  const sum = document.createElement("summary");
+  sum.innerHTML = '<span class="num">📖</span> How to read German: the sound key';
+  key.appendChild(sum);
+  const kb = document.createElement("div");
+  kb.className = "body";
+  kb.innerHTML = "German is spelled almost exactly as it sounds. Learn these rules once and you can read any word aloud. " +
+    "<b>Every letter is spoken</b>: there's no silent e, so <i>Name</i> is “NAH-muh”. " +
+    "<b>Stress</b> usually falls on the first syllable (<i>SPRE-chen</i>, <i>AR-bei-ten</i>). The prefixes be-, ge-, er-, ver-, zer- and ent- are never stressed (<i>ver-STE-hen</i>), and borrowed words often stress the end (<i>Stu-DENT</i>, <i>Sta-TION</i>). " +
+    "Vowels are <b>long</b> before one consonant or an h (<i>Tag</i>, <i>Uhr</i>) and <b>short</b> before two (<i>Mutter</i>, <i>Bett</i>). Tap the examples to hear them.";
+  key.appendChild(kb);
+  key.appendChild(renderTable({
+    caption: "Letters → sounds", head: ["Letters", "Sounds like", "Examples (tap)"], speakCol: 2,
+    rows: SOUND_RULES.map(r => ["<b>" + r.label + "</b>", r.sounds, r.examples])
+  }));
+  root.appendChild(key);
+
+  // toolbar: category filter, show/hide mode, practice
+  const bar = document.createElement("div");
+  bar.className = "dict-bar phr-bar";
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Topic");
+  const cats = [["all", "All"]].concat(SENTENCES.map(g => [g.id, g.en]));
+  let cat = "all";
+  const chipEls = cats.map(([id, label]) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (id === cat ? " active" : "");
+    c.setAttribute("aria-pressed", String(id === cat));
+    c.textContent = label;
+    c.addEventListener("click", () => {
+      if (running) stop();
+      cat = id;
+      chipEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
+      groups.forEach(g => { g.el.hidden = !(cat === "all" || g.id === cat); });
+    });
+    chips.appendChild(c);
+    return c;
+  });
+  bar.appendChild(chips);
+
+  const row = document.createElement("div");
+  row.className = "phr-row";
+  const seg = document.createElement("span");
+  seg.className = "seg";
+  seg.setAttribute("role", "group");
+  seg.setAttribute("aria-label", "What to show");
+  const MODES = [["both", "German + English"], ["hide-en", "Hide English"], ["hide-de", "Hide German"]];
+  const modeEls = MODES.map(([m, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(m === "both"));
+    b.addEventListener("click", () => {
+      modeEls.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      root.classList.remove("hide-en", "hide-de");
+      if (m !== "both") root.classList.add(m);
+      root.querySelectorAll(".revealed").forEach(x => x.classList.remove("revealed"));
+    });
+    seg.appendChild(b);
+    return b;
+  });
+  const practice = document.createElement("button");
+  practice.type = "button";
+  practice.className = "pill phr-practice";
+  practice.textContent = "🎧 Listen & repeat";
+  practice.setAttribute("aria-pressed", "false");
+  const status = document.createElement("span");
+  status.className = "phr-status";
+  status.setAttribute("aria-live", "polite");
+  row.append(seg, practice, status);
+  bar.appendChild(row);
+  root.appendChild(bar);
+
+  const cols = document.createElement("div");
+  cols.className = "phr-cols";
+  cols.innerHTML = "<span>Deutsch</span><span>English</span>";
+  root.appendChild(cols);
+
+  // sentence groups
+  const groups = [];
+  SENTENCES.forEach(g => {
+    const el = document.createElement("section");
+    el.className = "phr-group";
+    const h = document.createElement("h3");
+    h.className = "phr-title";
+    h.innerHTML = "";
+    const deT = document.createElement("span"); deT.textContent = g.de;
+    const enT = document.createElement("small"); enT.textContent = g.en;
+    h.append(deT, enT);
+    el.appendChild(h);
+    const cards = g.items.map(([de, en, note]) => {
+      const ex = renderExample({ de, en, note });
+      ex.dataset.de = de;
+      const tips = soundTips(de);
+      if (tips.length) {
+        const t = document.createElement("div");
+        t.className = "phr-tips";
+        const l = document.createElement("span");
+        l.className = "lbl";
+        l.textContent = "Sounds:";
+        t.appendChild(l);
+        tips.forEach(({ r, w }) => t.appendChild(speakButton("tip", w, b => {
+          b.title = r.label + " sounds " + r.sounds + ". Tap to hear “" + w + "”";
+          const k = document.createElement("b"); k.textContent = r.chip;
+          const ex2 = document.createElement("i"); ex2.textContent = w;
+          b.append(k, " · ", ex2);
+        })));
+        ex.appendChild(t);
+      }
+      el.appendChild(ex);
+      return ex;
+    });
+    root.appendChild(el);
+    groups.push({ id: g.id, el, cards });
+  });
+
+  // in a hide mode, the first tap on a hidden side reveals it (instead of speaking)
+  root.addEventListener("click", ev => {
+    const side = ev.target.closest(".ex .de, .ex .en");
+    if (!side || side.classList.contains("revealed")) return;
+    const hidden = (root.classList.contains("hide-de") && side.classList.contains("de")) ||
+                   (root.classList.contains("hide-en") && side.classList.contains("en"));
+    if (!hidden) return;
+    side.classList.add("revealed");
+    ev.stopPropagation();
+    ev.preventDefault();
+  }, true);
+
+  // Listen & repeat: read each visible sentence, then leave a pause to say it back
+  let running = false, timer = null, fallback = null;
+  function stop() {
+    running = false;
+    clearTimeout(timer); clearTimeout(fallback);
+    if (synth) synth.cancel();
+    root.querySelectorAll(".ex.current").forEach(c => c.classList.remove("current", "your-turn"));
+    clearSpeaking();
+    practice.textContent = "🎧 Listen & repeat";
+    practice.setAttribute("aria-pressed", "false");
+    status.textContent = "";
+    activeStop = null;
+  }
+  function step(list, i) {
+    if (!running) return;
+    if (i >= list.length) { stop(); toast("Fertig! Well done 🎉"); return; }
+    const card = list[i];
+    card.classList.add("current");
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    status.textContent = (i + 1) + " / " + list.length + " · listen…";
+    const text = card.dataset.de;
+    const spans = [...card.querySelectorAll(".de .w")];
+    const t0 = Date.now();
+    let done = false;
+    const next = () => {
+      if (done || !running) return;
+      done = true;
+      clearTimeout(fallback);
+      clearSpeaking();
+      card.classList.add("your-turn");
+      status.textContent = (i + 1) + " / " + list.length + " · 🗣 your turn: say it out loud";
+      const dur = Date.now() - t0;
+      timer = setTimeout(() => { card.classList.remove("current", "your-turn"); step(list, i + 1); },
+        Math.min(10000, Math.max(1800, dur * 1.3 + 900)));
+    };
+    // Safari sometimes never fires onend: move on anyway after a generous estimate
+    fallback = setTimeout(next, 2500 + text.split(/\s+/).length * (slow ? 900 : 650));
+    speak(text, e => {
+      if (e.name && e.name !== "word") return;
+      spans.forEach(sp => sp.classList.toggle("speaking", e.charIndex >= +sp.dataset.start && e.charIndex < +sp.dataset.end));
+    }, next);
+  }
+  practice.addEventListener("click", () => {
+    if (running) { stop(); return; }
+    const list = groups.filter(g => !g.el.hidden).flatMap(g => g.cards);
+    running = true;
+    activeStop = stop;
+    practice.textContent = "■ Stop";
+    practice.setAttribute("aria-pressed", "true");
+    step(list, 0);
+  });
+
+  return root;
+}
+
 function renderLesson(lesson) {
+  if (activeStop) activeStop();
   app.innerHTML = "";
   const sec = document.createElement("section");
   sec.className = "lesson";
@@ -1020,6 +1241,8 @@ function renderLesson(lesson) {
       (card || sec).appendChild(renderTable(b));
     } else if (b.type === "dict") {
       sec.appendChild(renderDictionary());
+    } else if (b.type === "phrases") {
+      sec.appendChild(renderPhrases());
     } else if (b.type === "similar") {
       (card || sec).appendChild(renderSimilar());
     }

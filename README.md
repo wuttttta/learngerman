@@ -16,6 +16,8 @@ An interactive, zero-dependency German learning site.
 
 6. **Ähnliche Wörter** — German words you already know from English: spelled the same, -e/-en off, regular endings (-ität → -ity…), English spelling (k/z → c, sch → sh), plus false friends. The full list comes from [varie.lol/simile](https://varie.lol/simile/#ende), precomputed into `similar.js` by `tools/build_similar.mjs` (re-run it if simile's lists or rules change).
 
+7. **Alltagssätze** — 90 common sentences in 9 topics, German and English side by side; a sound key (how to read German) and automatic per-sentence pronunciation chips from the same rules; hide either side to test yourself; 🎧 Listen & repeat practice. Data and sound rules in `sentences.js`.
+
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
 

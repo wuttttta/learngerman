@@ -151,6 +151,54 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 .sim-foot{color:var(--muted);font-size:.76rem;margin:14px 0 0}
 .sim-foot a{color:inherit}
 
+/* Common sentences */
+.phr-key{padding:0;overflow:hidden}
+.phr-key summary{cursor:pointer;padding:14px 18px;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+.phr-key summary::-webkit-details-marker{display:none}
+.phr-key summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .15s}
+.phr-key[open] summary::after{transform:rotate(180deg)}
+.phr-key summary .num{font:600 .8rem/1 var(--mono);background:var(--accent);color:var(--accent-ink);padding:4px 6px;border-radius:7px}
+.phr-key .body{padding:0 18px}
+.phr-key .tbl-wrap{margin:12px 18px 18px}
+.phr-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-size:.8rem;padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.phr-practice[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.phr-status{color:var(--muted);font-size:.82rem}
+.phr-cols{display:none}
+.phr-title{display:flex;align-items:baseline;gap:10px;margin:26px 2px 4px;font-size:1.1rem}
+.phr-title small{color:var(--muted);font-weight:400;font-size:.85rem}
+.phr .ex{scroll-margin-top:100px;transition:box-shadow .2s,border-color .2s}
+.phr .ex.current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.phr .ex.your-turn::after{content:"🗣 Your turn";position:absolute;right:52px;top:15px;font-size:.75rem;font-weight:600;
+  background:var(--accent);color:var(--accent-ink);padding:2px 8px;border-radius:999px}
+.phr-tips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.phr-tips .lbl{color:var(--muted);font-size:.74rem}
+.tip{font:inherit;font-size:.74rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px;cursor:pointer}
+.tip b{color:var(--ink)}
+.tip i{color:var(--ink);font-style:normal;font-weight:600}
+.tip:hover{border-color:var(--accent)}
+.tip.speaking{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tip.speaking b,.tip.speaking i{color:inherit}
+.tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* hide one side to test yourself; a tap reveals it */
+.phr.hide-en .ex .en:not(.revealed),.phr.hide-de .ex .de:not(.revealed){filter:blur(7px);cursor:pointer;user-select:none}
+.phr.hide-en .ex .en:not(.revealed)::after,.phr.hide-de .ex .de:not(.revealed)::after{content:""}
+.phr.hide-de .ex:not(:has(.de.revealed)) .phr-tips{visibility:hidden}
+/* side by side on wider screens */
+@media (min-width:700px){
+  .phr-cols{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;padding:0 13px;margin-top:14px;
+    font:600 .7rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .phr .ex{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+  .phr .ex .de{grid-column:1;padding-right:0}
+  .phr .ex .en{grid-column:2;grid-row:1;margin-top:0;padding:3px 40px 0 0;font-size:1rem;color:var(--ink);opacity:.8}
+  .phr .ex .en::before{content:none}
+  .phr .ex .note,.phr .ex .phr-tips{grid-column:1/-1}
+}
+
 [hidden]{display:none !important}
 
 .foot{color:var(--muted);font-size:.82rem;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
