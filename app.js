@@ -1438,10 +1438,44 @@ function playSequence(items, gap, onDone) {
 }
 
 // tappable example words from "Wort, Wort, Wort"
+// meaning of an example word: [German (with article for nouns), English, 中文], from the alphabet data
+let abcMeanings = null;
+function abcMeaning(w) {
+  if (!abcMeanings) {
+    abcMeanings = new Map();
+    const add = x => { const k = x[0].replace(/^(der|die|das) /, ""); if (!abcMeanings.has(k)) abcMeanings.set(k, x); };
+    if (typeof ALPHABET !== "undefined") ALPHABET.forEach(a => a[5].forEach(add));
+    if (typeof ABC_PRACTICE !== "undefined") ABC_PRACTICE.forEach(g => g.words.forEach(add));
+  }
+  return (typeof PRON_MEAN !== "undefined" && PRON_MEAN[w]) || abcMeanings.get(w) || null;
+}
+
+// tappable example words, each with its article (nouns) and its English and Chinese meaning; speaks the word itself
 function prExamples(list) {
   const ex = document.createElement("div");
   ex.className = "pr-exs";
-  list.split(/,\s*/).forEach(w => ex.appendChild(speakButton("pr-ex", w, b => { b.textContent = w; })));
+  list.split(/,\s*/).forEach(w => ex.appendChild(speakButton("pr-ex", w, b => {
+    const m = abcMeaning(w);
+    const top = document.createElement("span");
+    top.className = "pr-ex-de";
+    const art = m && m[0].match(/^(der|die|das) /);
+    if (art) {
+      const a = document.createElement("span");
+      a.className = "art art-" + art[1];
+      a.textContent = art[1] + " ";
+      top.appendChild(a);
+    }
+    top.appendChild(document.createTextNode(w));
+    b.appendChild(top);
+    if (m) {
+      const mean = document.createElement("span");
+      mean.className = "abc-mean";
+      mean.lang = "en";
+      mean.textContent = m[1];
+      mean.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + m[2];
+      b.appendChild(mean);
+    }
+  })));
   return ex;
 }
 
@@ -1595,10 +1629,16 @@ function renderAlphabet() {
     p.innerHTML = "Some letters team up into one sound. These are the ones to know; every other letter is read as above. <b>Every letter is spoken</b>: there's no silent e.";
     p.appendChild(zhx("span", "有些字母组合起来只发一个音。需要记住的就是下面这些，其余字母都按上面的读法。<b>每个字母都要读出来</b>：德语没有不发音的 e。", "zh-cell"));
     combo.appendChild(p);
-    combo.appendChild(renderTable({
-      caption: "Letters → sounds", head: ["Letters", "Sounds like", "Examples (tap)"], speakCol: 2,
-      rows: SOUND_RULES.map(r => ["<b>" + r.label + "</b>", r.sounds, r.examples])
-    }));
+    const ct = renderTable({
+      caption: "Letters → sounds", head: ["Letters", "Sounds like", "Examples (tap)"],
+      rows: SOUND_RULES.map(r => ["<b>" + r.label + "</b>", r.sounds, ""])
+    });
+    ct.querySelectorAll("tbody tr").forEach((tr, i) => {
+      const td = tr.lastElementChild;
+      td.textContent = "";
+      td.appendChild(prExamples(SOUND_RULES[i].examples));
+    });
+    combo.appendChild(ct);
     root.appendChild(combo);
   }
 

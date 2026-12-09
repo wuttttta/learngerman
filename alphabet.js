@@ -381,3 +381,45 @@ const PRON_RULES = [
     ["ß", "ß", "a sharp s, after a long vowel or ei, au, eu", "清音 s，前面是长元音或 ei、au、eu", "Straße, Fuß, heißen, außen"],
     ["ss or ß?", "ss 还是 ß？", "the spelling shows the vowel: ss short, ß long", "写法告诉你元音长短：ss 前短，ß 前长", "Fluss, Fuß, Masse, Maße"]] }
 ];
+
+// meanings of the example words in PRON_RULES, PRON_GENERAL and the letter-combination table that are not
+// already in ALPHABET or ABC_PRACTICE: word as shown → [German with article for nouns, English, 中文]
+const PRON_MEAN = {
+  "Haar": ["das Haar", "hair", "头发"], "Bahn": ["die Bahn", "railway, train", "铁路、火车"], "Mann": ["der Mann", "man", "男人"],
+  "Kaiser": ["der Kaiser", "emperor", "皇帝"], "sehr": ["sehr", "very", "很"], "leben": ["leben", "to live", "生活"],
+  "Ende": ["das Ende", "end", "结尾"], "aber": ["aber", "but", "但是"], "Euro": ["der Euro", "euro", "欧元"],
+  "sie": ["sie", "she; they", "她；他们"], "Ferien": ["Ferien", "holidays (plural)", "假期（复数）"], "Kino": ["das Kino", "cinema", "电影院"],
+  "mir": ["mir", "(to) me", "（给）我"], "ihn": ["ihn", "him", "他（第四格）"], "ist": ["ist", "is", "是"],
+  "Boot": ["das Boot", "boat", "小船"], "kommen": ["kommen", "to come", "来"], "oft": ["oft", "often", "经常"],
+  "Gott": ["der Gott", "god", "神、上帝"], "Butter": ["die Butter", "butter", "黄油"],
+  "Männer": ["Männer", "men (plural of Mann)", "男人（复数）"], "Hände": ["Hände", "hands (plural of Hand)", "手（复数）"],
+  "Äpfel": ["Äpfel", "apples (plural of Apfel)", "苹果（复数）"], "Häuser": ["Häuser", "houses (plural of Haus)", "房子（复数）"],
+  "Bäume": ["Bäume", "trees (plural of Baum)", "树（复数）"], "läuft": ["läuft", "runs", "跑"], "Öl": ["das Öl", "oil", "油"],
+  "Söhne": ["Söhne", "sons (plural of Sohn)", "儿子（复数）"], "können": ["können", "can, to be able to", "能够"],
+  "Wörter": ["Wörter", "words (plural of Wort)", "单词（复数）"], "früh": ["früh", "early", "早"],
+  "Glück": ["das Glück", "luck, happiness", "运气、幸福"], "müssen": ["müssen", "must, to have to", "必须"],
+  "Gymnasium": ["das Gymnasium", "grammar school", "文理中学"], "Yoga": ["das Yoga", "yoga", "瑜伽"],
+  "Yacht": ["die Yacht", "yacht", "游艇"], "Party": ["die Party", "party", "派对"], "Hobby": ["das Hobby", "hobby", "爱好"],
+  "Bayern": ["Bayern", "Bavaria", "巴伐利亚"], "Meyer": ["Meyer", "Meyer (a surname)", "迈尔（姓）"], "Ball": ["der Ball", "ball", "球"],
+  "hübsch": ["hübsch", "pretty", "漂亮"], "Celsius": ["Celsius", "Celsius", "摄氏度"], "Clown": ["der Clown", "clown", "小丑"],
+  "Ecke": ["die Ecke", "corner", "角落"], "dick": ["dick", "thick, fat", "厚、胖"], "Fuchs": ["der Fuchs", "fox", "狐狸"],
+  "Chef": ["der Chef", "boss", "老板、上司"], "Chor": ["der Chor", "choir", "合唱团"], "China": ["China", "China", "中国"],
+  "du": ["du", "you", "你"], "oder": ["oder", "or", "或者"], "verwandt": ["verwandt", "related", "有亲戚关系的"],
+  "Alphabet": ["das Alphabet", "alphabet", "字母表"], "Philosophie": ["die Philosophie", "philosophy", "哲学"],
+  "Auge": ["das Auge", "eye", "眼睛"], "Garage": ["die Garage", "garage", "车库"], "Etage": ["die Etage", "floor, storey", "楼层"],
+  "Genie": ["das Genie", "genius", "天才"], "Job": ["der Job", "job", "工作"], "Jeans": ["die Jeans", "jeans", "牛仔裤"],
+  "Journalist": ["der Journalist", "journalist", "记者"], "Knie": ["das Knie", "knee", "膝盖"], "Knopf": ["der Knopf", "button", "纽扣"],
+  "Knochen": ["der Knochen", "bone", "骨头"], "alt": ["alt", "old", "老、旧"], "nein": ["nein", "no", "不"],
+  "Post": ["die Post", "post, post office", "邮件、邮局"], "Psychologie": ["die Psychologie", "psychology", "心理学"],
+  "Psalm": ["der Psalm", "psalm", "赞美诗"], "Quatsch": ["der Quatsch", "nonsense", "胡说"],
+  "Quelle": ["die Quelle", "spring, source", "泉水、来源"], "besser": ["besser", "better", "更好"],
+  "Nation": ["die Nation", "nation", "国家、民族"], "von": ["von", "from, of", "从、……的"], "Klavier": ["das Klavier", "piano", "钢琴"],
+  "Motiv": ["das Motiv", "motive, motif", "动机、主题"], "positiv": ["positiv", "positive", "积极的"], "wie": ["wie", "how; like", "怎样；像"],
+  "Schwester": ["die Schwester", "sister", "姐妹"], "Text": ["der Text", "text", "文本"], "Klecks": ["der Klecks", "blot, splodge", "污渍、一小团"],
+  "heißen": ["heißen", "to be called", "叫（名字）"], "außen": ["außen", "outside", "在外面"], "Masse": ["die Masse", "mass, crowd", "大量、人群"],
+  "Maße": ["Maße", "measurements (plural of Maß)", "尺寸（复数）"], "anrufen": ["anrufen", "to call (on the phone)", "打电话"],
+  "ein Apfel": ["ein Apfel", "an apple", "一个苹果"], "am Abend": ["am Abend", "in the evening", "在晚上"],
+  "beenden": ["beenden", "to finish, to end", "结束"], "die": ["die", "the (feminine, plural)", "定冠词（阴性、复数）"],
+  "fertig": ["fertig", "ready, finished", "完成、准备好"], "Sie": ["Sie", "you (polite)", "您"], "Größe": ["die Größe", "size, height", "尺寸、身高"],
+  "für": ["für", "for", "为了、给"], "empfehlen": ["empfehlen", "to recommend", "推荐"]
+};

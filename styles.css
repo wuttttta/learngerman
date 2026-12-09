@@ -325,9 +325,12 @@ body.no-zh .zh,body.no-zh .zhx{display:none !important}
 .pr-general li{font-size:.93rem}
 .pr-general li::marker{font-weight:700;color:var(--muted)}
 .pr-exs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.pr-ex{font:inherit;font-size:.85rem;font-weight:600;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
+.pr-ex{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;font-size:.85rem;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:3px 9px 4px;cursor:pointer;max-width:100%}
+.pr-ex-de{font-weight:600}
+.pr-ex .abc-mean{font-size:.72rem;font-weight:400;line-height:1.25}
 .pr-ex:hover{border-color:var(--accent)}
 .pr-ex.speaking{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pr-ex.speaking .art,.pr-ex.speaking .abc-mean{color:inherit}
 .pr-index{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .pr-jump{font:600 .85rem/1 var(--sans);min-width:2em;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
 .pr-jump.v{background:var(--panel-2)}
