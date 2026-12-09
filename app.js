@@ -494,7 +494,7 @@ const LESSONS = [
     id: "grammatik",
     title: "Grammatik ↔ English",
     nav: "⑧ Grammar vs English",
-    intro: "German grammar mapped onto the English you already know. Each topic puts the German rule next to the English one and says whether they're the same, similar or different. Below each are example pairs to tap and hear, the typical mistake English speakers make, and a link to the full lesson where there is one.",
+    intro: "The whole of German grammar, from A1 to C1, mapped onto the English you already know: 92 topics in 9 sections (nouns, pronouns, tenses, verbs, adjectives, prepositions, word order, linking sentences, numbers and particles). Each topic puts the German rule next to the English one and says whether they're the same, similar or different. Below each are example pairs to tap and hear, the typical mistake English speakers make, and a link to the full lesson where there is one.",
     blocks: [ { type: "grammar" } ]
   }
 ];
@@ -710,7 +710,7 @@ function renderExample(ex) {
     const n = document.createElement("div");
     n.className = "note";
     n.innerHTML = ex.note;
-    const nz = zhOf("notes", ex.note);
+    const nz = ex.noteZh || zhOf("notes", ex.note);
     if (nz) n.appendChild(zhx("div", nz, "zh-note"));
     wrap.appendChild(n);
   }
@@ -745,7 +745,7 @@ function renderTable(t) {
     const tr = document.createElement("tr");
     row.forEach((cell, ci) => {
       const td = document.createElement("td");
-      const speakable = t.speakCol === "all" ? ci > 0 : ci === t.speakCol;
+      const speakable = t.speakCol === "all" ? ci > 0 : Array.isArray(t.speakCol) ? t.speakCol.includes(ci) : ci === t.speakCol;
       if (speakable) {
         td.className = "form";
         td.textContent = cell;
@@ -1152,6 +1152,14 @@ function renderSimilar() {
  * ------------------------------------------------------------------ */
 let activeStop = null; // stops a running Listen & repeat when the tab changes
 
+function zhTitleText(text) {
+  if (!text || !HAS_ZH) return null;
+  const el = document.createElement("small");
+  el.className = "zh zh-title";
+  el.lang = "zh-Hans";
+  el.textContent = text;
+  return el;
+}
 function zhTitle(de) {
   const t = typeof ZH !== "undefined" && ZH.titles[de];
   if (!t) return null;
@@ -1932,12 +1940,13 @@ function renderGrammar() {
   chips.setAttribute("role", "group");
   chips.setAttribute("aria-label", "Section");
   let sec = "all", lvl = "all";
-  const secEls = [["all", "All topics"]].concat(GRAMMAR_SECTIONS.map(([id, , en]) => [id, en])).map(([id, label]) => {
+  const secEls = [["all", "All topics", "全部"]].concat(GRAMMAR_SECTIONS.map(([id, , en, zh]) => [id, en, zh])).map(([id, label, zh]) => {
     const c = document.createElement("button");
     c.type = "button";
     c.className = "chip" + (id === sec ? " active" : "");
     c.setAttribute("aria-pressed", String(id === sec));
     c.textContent = label;
+    if (zh) c.appendChild(zhx("span", "", "abc-chip-zh")).textContent = " " + zh;
     c.addEventListener("click", () => {
       sec = id;
       secEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
@@ -1980,7 +1989,7 @@ function renderGrammar() {
     const a = document.createElement("span"); a.textContent = de;
     const b = document.createElement("small"); b.textContent = en;
     h.append(a, b);
-    const zt = zhTitle(de); if (zt) h.appendChild(zt);
+    const zt = zhTitle(de) || zhTitleText(GRAMMAR_SECTIONS.find(x => x[0] === id)[3]); if (zt) h.appendChild(zt);
     el.appendChild(h);
     root.appendChild(el);
     return { id, el, topics: [] };
@@ -1996,13 +2005,13 @@ function renderGrammar() {
     const sub = document.createElement("small"); sub.textContent = t.en;
     const badge = document.createElement("span"); badge.className = "lvl lvl-" + t.lvl; badge.textContent = LEVELS[t.lvl];
     h.append(num, title, sub);
-    const zt = zhTitle(t.de); if (zt) h.appendChild(zt);
+    const zt = zhTitle(t.de) || zhTitleText(t.zh); if (zt) h.appendChild(zt);
     h.appendChild(badge);
     card.appendChild(h);
 
     const cmp = document.createElement("div");
     cmp.className = "gram-cmp";
-    const gz = zhOf("grammar", t.de);
+    const gz = t.deZh ? { de: t.deZh, en: t.enZh } : zhOf("grammar", t.de);
     [["de", "Deutsch", t.deRule], ["en", "English", t.enRule]].forEach(([cls, label, html]) => {
       const side = document.createElement("div");
       side.className = "gram-side gram-" + cls;
@@ -2014,8 +2023,11 @@ function renderGrammar() {
     });
     card.appendChild(cmp);
 
-    if (t.table) card.appendChild(renderTable(t.table));
-    t.ex.forEach(([de, en, note]) => card.appendChild(renderExample({ de, en, note, zh: zhSentence(de) })));
+    if (t.table) {
+      if (t.table.zh && HAS_ZH) Object.assign(ZH.cells, t.table.zh);
+      card.appendChild(renderTable(t.table));
+    }
+    t.ex.forEach(([de, en, note, zh, noteZh]) => card.appendChild(renderExample({ de, en, note, zh: zh || zhSentence(de), noteZh })));
 
     if (t.trap) {
       const trap = document.createElement("div");

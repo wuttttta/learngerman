@@ -11,7 +11,7 @@ ZH.intros = {
   woerterbuch: "你最先会遇到的日常词汇，每个词都标有国际音标（点“怎么看音标”查看符号说明），并配有真实的例句，例句下方列出每个单词的英文和中文意思。可以用德语、英语或中文搜索，按词性筛选，点任何内容都能听发音。",
   aehnlich: "德语和英语是姐妹语言，所以你其实已经认识成千上万个德语词。很多词和英语拼写完全一样，还有更多词只要做一个小小的、有规律的变化就变成英语。但要小心“假朋友”：看起来像英语、意思却完全不同的词。",
   saetze: "90 句真正用得上的句子，德语、英语、中文对照（可以用顶部的“中文”按钮关闭中文）。点任何一个词听单词，点 ▶ 听整句，打开 🐢 Slow 可以听得更清楚。每个句子下面标出了要注意的发音，点一下就能听例词。然后按 🎧 Listen & repeat，跟着声音把每句话大声说出来。",
-  grammatik: "把德语语法对应到你已经会的英语语法上。每个语法点都把德语规则和英语规则并排列出，并标明两者是相同、相似还是不同。下面有可以点读的例句、英语母语者最常犯的错误，以及相关详细课程的链接。"
+  grammatik: "完整的德语语法（A1 到 C1），对应到你已经会的英语语法上：9 个部分共 92 个语法点（名词、代词、时态、动词、形容词、介词、语序、连接句子、数字和语气词）。每个语法点都把德语规则和英语规则并排列出，并标明两者是相同、相似还是不同。下面有可以点读的例句、英语母语者最常犯的错误，以及相关详细课程的链接。"
 };
 
 /* rule cards, keyed by the English title: t = Chinese title, b = Chinese body (HTML) */
@@ -408,13 +408,13 @@ ZH.cells = {
   "Each case and its English clue": "每个格及其在英语里的线索",
   "Job": "作用", "English clue": "英语线索", "Example": "例子",
   "subject: who does it": "主语：谁做的",
-  "he, she, who": "he, she, who",
+  "he, she, who": "他、她、谁（主格）",
   "direct object: who/what is affected": "直接宾语：动作作用于谁／什么",
-  "him, her, whom": "him, her, whom",
+  "him, her, whom": "他、她、谁（宾格）",
   "indirect object: to/for whom": "间接宾语：给谁／为谁",
-  "to him, to her": "to him, to her",
+  "to him, to her": "给他、给她",
   "owner: whose": "所属：谁的",
-  "his, her, 's, of": "his, her, 's, of",
+  "his, her, 's, of": "他的、她的、's、of（……的）",
   "English → German pronouns (tap to hear)": "英语 → 德语代词（点击听发音）",
   "I · me · to me": "我", "you (friend)": "你", "he · him": "他", "she · her": "她", "it": "它",
   "we · us": "我们", "you (friends)": "你们", "they · them": "他们", "you (polite)": "您",
