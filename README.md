@@ -13,7 +13,7 @@ An interactive, zero-dependency German learning site.
 3. **Die vier Fälle** — the four cases and the definite-article table.
 4. **Wortbildung** — compound words: the last piece is the head, linking letters (Fugenlaute), and a ladder from 2-piece words up to the 63-letter *Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz*.
 
-5. **Wörterbuch** — a searchable dictionary of ~250 everyday words (gender + plural, verb forms, comparatives) with example sentences. Every word shows its standard-German pronunciation in IPA (`ipa.js`, Duden/Wiktionary conventions), with a fold-out key to the symbols in English and Chinese. Data in `dictionary.js`.
+5. **Wörterbuch** — a searchable dictionary of ~250 everyday words (gender + plural, verb forms, comparatives) with example sentences. Every word shows its standard-German pronunciation in IPA (`ipa.js`, Duden/Wiktionary conventions), with a fold-out key to the symbols in English and Chinese. Under each example sentence every word is glossed in English and Chinese (`gloss.js`: one meaning per word form, plus per-sentence fixes where the context changes it). Data in `dictionary.js`.
 
 6. **Ähnliche Wörter** — German words you already know from English: spelled the same, -e/-en off, regular endings (-ität → -ity…), English spelling (k/z → c, sch → sh), plus false friends. The full list comes from [varie.lol/simile](https://varie.lol/simile/#ende), precomputed into `similar.js` by `tools/build_similar.mjs` (re-run it if simile's lists or rules change).
 

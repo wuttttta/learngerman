@@ -397,7 +397,7 @@ const LESSONS = [
     id: "woerterbuch",
     title: "Wörterbuch",
     nav: "⑤ Dictionary",
-    intro: "The everyday words you'll meet first, each with its pronunciation in IPA (see “How to read the pronunciation”) and real example sentences. Search in German, English or Chinese, filter by word type, and tap anything to hear it.",
+    intro: "The everyday words you'll meet first, each with its pronunciation in IPA (see “How to read the pronunciation”) and real example sentences, with the meaning of every word underneath. Search in German, English or Chinese, filter by word type, and tap anything to hear it.",
     blocks: [ { type: "dict" } ]
   },
 
@@ -592,6 +592,52 @@ function tokenize(sentence) {
   return tokens;
 }
 
+// word-by-word meanings of a dictionary sentence: [[word, en, zh], …] from gloss.js
+function glossSentence(de) {
+  if (typeof GLOSS === "undefined") return null;
+  const fix = (typeof GLOSS_FIX !== "undefined" && GLOSS_FIX[de]) || {};
+  const seen = {};
+  const words = de.split(/\s+/).map(t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+  return words.map((w, i) => {
+    const k = w.toLowerCase();
+    seen[k] = (seen[k] || 0) + 1;
+    let g = fix[seen[k] > 1 ? k + "#" + seen[k] : k] || GLOSS[k];
+    // "das" before a noun is the article; anywhere else it means "that"
+    if (k === "das" && !fix[k] && !/^\p{Lu}/u.test(words[i + 1] || "")) g = "that|那、这";
+    if (!g) return null;
+    const [en, zh] = g.split("|");
+    return [w, en, zh];
+  });
+}
+
+function renderGloss(de) {
+  const g = glossSentence(de);
+  if (!g || g.some(x => !x)) return null;
+  const box = document.createElement("div");
+  box.className = "gloss";
+  box.setAttribute("aria-label", "Word by word");
+  g.forEach(([w, en, zh]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gl";
+    const d = document.createElement("b");
+    d.lang = "de";
+    d.textContent = w;
+    const e = document.createElement("span");
+    e.className = "gl-en";
+    e.textContent = en;
+    b.append(d, e, zhx("span", "", "gl-zh"));
+    b.lastChild.textContent = zh;
+    b.addEventListener("click", () => {
+      clearSpeaking();
+      b.classList.add("speaking");
+      speak(w, null, () => b.classList.remove("speaking"));
+    });
+    box.appendChild(b);
+  });
+  return box;
+}
+
 function renderExample(ex) {
   const wrap = document.createElement("div");
   wrap.className = "ex";
@@ -653,6 +699,11 @@ function renderExample(ex) {
     zh.textContent = zhText;
     wrap.appendChild(zh);
     wrap.classList.add("has-zh");
+  }
+
+  if (ex.gloss) {
+    const g = renderGloss(ex.de);
+    if (g) wrap.appendChild(g);
   }
 
   if (ex.note) {
@@ -811,7 +862,7 @@ function renderDictEntry(e) {
     card.appendChild(fl);
   }
 
-  (e.ex || []).forEach(([de, enS, note]) => card.appendChild(renderExample({ de, en: enS, note })));
+  (e.ex || []).forEach(([de, enS, note]) => card.appendChild(renderExample({ de, en: enS, note, gloss: true })));
   return card;
 }
 
