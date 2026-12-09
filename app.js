@@ -424,10 +424,23 @@ function cleanWord(raw) {
   return raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || raw;
 }
 
+// iPhone/iPad (iPadOS reports itself as a Mac, so also check for touch)
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let iosHintShown = false;
+let currentUtterance = null; // keep a reference: Safari can drop onend for garbage-collected utterances
+
 function speak(text, onBoundary, onEnd) {
   if (!synth) { toast("Speech not supported in this browser."); return; }
-  synth.cancel();
+  if (!deVoice) pickVoice(); // iOS may not have listed its voices at page load
+  if (IS_IOS && !iosHintShown) {
+    iosHintShown = true;
+    toast("🔇 No sound? Turn off silent mode: iPhones mute the speech voice when the side switch is on silent.", 6000);
+  }
+  // only cancel when something is playing: on Safari a cancel() right before speak() can swallow the new utterance
+  if (synth.speaking || synth.pending) synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
+  currentUtterance = u;
   u.lang = "de-DE";
   if (deVoice) u.voice = deVoice;
   u.rate = slow ? 0.65 : 0.95;
@@ -800,12 +813,12 @@ function clearSpeaking() {
   document.querySelectorAll(".speaking").forEach(e => e.classList.remove("speaking"));
 }
 
-function toast(msg) {
+function toast(msg, ms = 2600) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+  toast._t = setTimeout(() => t.classList.remove("show"), ms);
 }
 
 /* ------------------------------------------------------------------ *

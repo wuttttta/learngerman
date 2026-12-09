@@ -128,7 +128,7 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 .foot .hint{color:var(--accent)}
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
-  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.86rem;
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:.86rem;text-align:center;
   opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:var(--shadow);max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
