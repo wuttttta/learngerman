@@ -478,6 +478,15 @@ const LESSONS = [
     nav: "⑦ Common sentences",
     intro: "90 sentences you'll actually use, side by side with English. Tap any word to hear it, ▶ to hear the whole sentence, and use 🐢 Slow to hear it clearly. Under each sentence are the sounds to notice. Tap one to hear an example. Then press 🎧 Listen & repeat and say each sentence out loud after the voice.",
     blocks: [ { type: "phrases" } ]
+  },
+
+  /* ========================== GRAMMAR VS ENGLISH ========================== */
+  {
+    id: "grammatik",
+    title: "Grammatik ↔ English",
+    nav: "⑧ Grammar vs English",
+    intro: "German grammar mapped onto the English you already know. Each topic puts the German rule next to the English one and says whether they're the same, similar or different. Below each are example pairs to tap and hear, the typical mistake English speakers make, and a link to the full lesson where there is one.",
+    blocks: [ { type: "grammar" } ]
   }
 ];
 
@@ -1015,7 +1024,7 @@ function soundTips(sentence) {
 
 function renderPhrases() {
   const root = document.createElement("div");
-  root.className = "phr";
+  root.className = "phr sbs";
   if (typeof SENTENCES === "undefined") { root.textContent = "Sentences failed to load."; return root; }
 
   // how to read German: the sound key (same rules as the chips under each sentence)
@@ -1206,6 +1215,150 @@ function renderPhrases() {
   return root;
 }
 
+/* ------------------------------------------------------------------ *
+ *  GRAMMAR VS ENGLISH (data in grammar.js)
+ * ------------------------------------------------------------------ */
+const LEVELS = { same: "Same as English", similar: "Similar to English", different: "Different from English" };
+
+function goToLesson(id) {
+  const i = LESSONS.findIndex(l => l.id === id);
+  const tab = document.querySelectorAll(".tab")[i];
+  if (tab) tab.click();
+}
+
+function renderGrammar() {
+  const root = document.createElement("div");
+  root.className = "gram sbs";
+  if (typeof GRAMMAR === "undefined") { root.textContent = "Grammar failed to load."; return root; }
+
+  const bar = document.createElement("div");
+  bar.className = "dict-bar";
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Section");
+  let sec = "all", lvl = "all";
+  const secEls = [["all", "All topics"]].concat(GRAMMAR_SECTIONS.map(([id, , en]) => [id, en])).map(([id, label]) => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (id === sec ? " active" : "");
+    c.setAttribute("aria-pressed", String(id === sec));
+    c.textContent = label;
+    c.addEventListener("click", () => {
+      sec = id;
+      secEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
+      apply();
+    });
+    chips.appendChild(c);
+    return c;
+  });
+  bar.appendChild(chips);
+
+  const row = document.createElement("div");
+  row.className = "phr-row";
+  const seg = document.createElement("span");
+  seg.className = "seg";
+  seg.setAttribute("role", "group");
+  seg.setAttribute("aria-label", "How close to English");
+  const lvlEls = [["all", "All"], ["different", "Different"], ["similar", "Similar"], ["same", "Same"]].map(([id, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(id === lvl));
+    const n = id === "all" ? GRAMMAR.length : GRAMMAR.filter(t => t.lvl === id).length;
+    b.innerHTML = (id === "all" ? "" : '<i class="dot lvl-' + id + '"></i>') + label + " " + n;
+    b.addEventListener("click", () => {
+      lvl = id;
+      lvlEls.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      apply();
+    });
+    seg.appendChild(b);
+    return b;
+  });
+  row.appendChild(seg);
+  bar.appendChild(row);
+  root.appendChild(bar);
+
+  const sections = GRAMMAR_SECTIONS.map(([id, de, en]) => {
+    const el = document.createElement("section");
+    el.className = "gram-sec";
+    const h = document.createElement("h3");
+    h.className = "phr-title";
+    const a = document.createElement("span"); a.textContent = de;
+    const b = document.createElement("small"); b.textContent = en;
+    h.append(a, b);
+    el.appendChild(h);
+    root.appendChild(el);
+    return { id, el, topics: [] };
+  });
+
+  GRAMMAR.forEach((t, i) => {
+    const card = document.createElement("article");
+    card.className = "block gram-topic";
+
+    const h = document.createElement("h3");
+    const num = document.createElement("span"); num.className = "num"; num.textContent = String(i + 1);
+    const title = document.createElement("span"); title.className = "gram-name"; title.textContent = t.de;
+    const sub = document.createElement("small"); sub.textContent = t.en;
+    const badge = document.createElement("span"); badge.className = "lvl lvl-" + t.lvl; badge.textContent = LEVELS[t.lvl];
+    h.append(num, title, sub, badge);
+    card.appendChild(h);
+
+    const cmp = document.createElement("div");
+    cmp.className = "gram-cmp";
+    [["de", "Deutsch", t.deRule], ["en", "English", t.enRule]].forEach(([cls, label, html]) => {
+      const side = document.createElement("div");
+      side.className = "gram-side gram-" + cls;
+      const l = document.createElement("div"); l.className = "side-lbl"; l.textContent = label;
+      const body = document.createElement("div"); body.innerHTML = html;
+      side.append(l, body);
+      cmp.appendChild(side);
+    });
+    card.appendChild(cmp);
+
+    if (t.table) card.appendChild(renderTable(t.table));
+    t.ex.forEach(([de, en, note]) => card.appendChild(renderExample({ de, en, note })));
+
+    if (t.trap) {
+      const trap = document.createElement("div");
+      trap.className = "gram-trap";
+      const l = document.createElement("span"); l.className = "side-lbl"; l.textContent = "Typical mistake";
+      const wrong = document.createElement("s"); wrong.textContent = "✗ " + t.trap[0];
+      const arrow = document.createElement("span"); arrow.className = "sim-arrow"; arrow.textContent = "→";
+      const right = speakButton("gram-right", t.trap[1], b => { b.textContent = "✓ " + t.trap[1]; });
+      trap.append(l, wrong, arrow, right);
+      card.appendChild(trap);
+    }
+    if (t.more) {
+      const l = LESSONS.find(x => x.id === t.more);
+      if (l) {
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "gram-more";
+        go.textContent = "More practice in " + l.nav + " →";
+        go.addEventListener("click", () => goToLesson(t.more));
+        card.appendChild(go);
+      }
+    }
+    const s = sections.find(x => x.id === t.sec);
+    s.el.appendChild(card);
+    s.topics.push({ t, card });
+  });
+
+  function apply() {
+    sections.forEach(s => {
+      let any = false;
+      s.topics.forEach(({ t, card }) => {
+        const ok = (sec === "all" || t.sec === sec) && (lvl === "all" || t.lvl === lvl);
+        card.hidden = !ok;
+        if (ok) any = true;
+      });
+      s.el.hidden = !any;
+    });
+  }
+  apply();
+  return root;
+}
+
 function renderLesson(lesson) {
   if (activeStop) activeStop();
   app.innerHTML = "";
@@ -1241,6 +1394,8 @@ function renderLesson(lesson) {
       (card || sec).appendChild(renderTable(b));
     } else if (b.type === "dict") {
       sec.appendChild(renderDictionary());
+    } else if (b.type === "grammar") {
+      sec.appendChild(renderGrammar());
     } else if (b.type === "phrases") {
       sec.appendChild(renderPhrases());
     } else if (b.type === "similar") {

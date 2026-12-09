@@ -18,6 +18,8 @@ An interactive, zero-dependency German learning site.
 
 7. **Alltagssätze** — 90 common sentences in 9 topics, German and English side by side; a sound key (how to read German) and automatic per-sentence pronunciation chips from the same rules; hide either side to test yourself; 🎧 Listen & repeat practice. Data and sound rules in `sentences.js`.
 
+8. **Grammatik ↔ English** — 29 grammar topics (nouns & articles, verbs, word order, adjectives & more), each with the German rule next to the English one, a same/similar/different badge, example pairs, the typical English-speaker mistake and a link to the full lesson. Data in `grammar.js`.
+
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
 
