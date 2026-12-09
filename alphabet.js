@@ -1,0 +1,168 @@
+/* ⓪ Alphabet & sounds: the letters, a pinyin comparison for Chinese speakers, practice words and listening pairs.
+   Every item has English and Chinese (中文) text. Words are [German, English, 中文]. Load after zh.js. */
+
+"use strict";
+
+// [letter, name as Germans say it, IPA, how it sounds in words (English), the same in Chinese, example words]
+const ALPHABET = [
+  ["A", "ah", "aː", "Long like <i>a</i> in “father”, short like a quick version of it (never like <i>a</i> in “cat”).", "长音像“啊”，短音是短促的“啊”。",
+    [["der Apfel", "apple", "苹果"], ["der Abend", "evening", "晚上"], ["der Name", "name", "名字"]]],
+  ["B", "beh", "beː", "Like English <i>b</i>. At the end of a word it turns into <i>p</i>: <i>gelb</i> = “gelp”.", "像拼音 b。在词尾读成 p：gelb 读作“gelp”。",
+    [["das Brot", "bread", "面包"], ["das Buch", "book", "书"], ["gelb", "yellow", "黄色"]]],
+  ["C", "tseh", "tseː", "Rare on its own: mostly in <i>ch</i>, <i>ck</i>, <i>sch</i> and borrowed words, where it is a <i>k</i> (or <i>ts</i>).", "单独出现很少，主要在 ch、ck、sch 和外来词里，读 k（有时读 ts）。",
+    [["das Café", "café", "咖啡馆"], ["der Computer", "computer", "电脑"], ["circa", "about", "大约"]]],
+  ["D", "deh", "deː", "Like English <i>d</i>. At the end of a word it turns into <i>t</i>: <i>Hund</i> = “hunt”.", "像拼音 d。在词尾读成 t：Hund 读作“hunt”。",
+    [["danke", "thank you", "谢谢"], ["das Dorf", "village", "村庄"], ["der Hund", "dog", "狗"]]],
+  ["E", "eh", "eː", "Long like <i>ay</i> in “day” (without the glide), short like <i>e</i> in “bed”. An unstressed <i>e</i> at the end is a soft “uh”: <i>Ente</i> = “EN-tuh”.", "长音像“诶”（不滑音），短音像英语 bed 的 e。词尾不重读的 e 读轻声“呃”：Ente 读作“EN-te”。",
+    [["der Tee", "tea", "茶"], ["das Bett", "bed", "床"], ["die Ente", "duck", "鸭子"]]],
+  ["F", "eff", "ɛf", "Like English <i>f</i>.", "像拼音 f。",
+    [["der Fisch", "fish", "鱼"], ["fünf", "five", "五"], ["das Fenster", "window", "窗户"]]],
+  ["G", "geh", "ɡeː", "Always hard, as in “go” (never as in “gem”). At the end it turns into <i>k</i>: <i>Tag</i> = “tahk”. The ending <i>-ig</i> sounds like <i>-ich</i>.", "永远像拼音 g（不像英语 gem）。在词尾读成 k：Tag 读作“tahk”。词尾 -ig 读作 -ich。",
+    [["gut", "good", "好"], ["der Garten", "garden", "花园"], ["der Tag", "day", "天"]]],
+  ["H", "hah", "haː", "At the start of a syllable like English <i>h</i>. After a vowel it is silent and just makes the vowel long: <i>Uhr</i>, <i>sehen</i>.", "在音节开头像拼音 h（但更轻）。在元音后面不发音，只表示元音是长音：Uhr、sehen。",
+    [["die Hand", "hand", "手"], ["die Uhr", "clock", "钟表"], ["sehen", "to see", "看见"]]],
+  ["I", "ee", "iː", "Long like <i>ee</i> in “see”, short like <i>i</i> in “bit”. <i>ie</i> is always a long “ee”.", "长音像拼音 i（衣），短音像英语 bit 的 i。ie 永远读长音 i。",
+    [["der Igel", "hedgehog", "刺猬"], ["die Insel", "island", "岛"], ["die Liebe", "love", "爱"]]],
+  ["J", "yott", "jɔt", "Like English <i>y</i> in “yes”, never like <i>j</i> in “jam”.", "像拼音 y（呀），不像英语 jam 的 j。",
+    [["ja", "yes", "是"], ["das Jahr", "year", "年"], ["jung", "young", "年轻"]]],
+  ["K", "kah", "kaː", "Like English <i>k</i>, with a puff of air.", "像拼音 k（送气）。",
+    [["die Katze", "cat", "猫"], ["das Kind", "child", "孩子"], ["der Kaffee", "coffee", "咖啡"]]],
+  ["L", "ell", "ɛl", "A clear <i>l</i>, as in “leaf” (also at the end of a word).", "清晰的 l，像拼音 l（在词尾也一样清楚）。",
+    [["die Lampe", "lamp", "灯"], ["lernen", "to learn", "学习"], ["das Licht", "light", "光"]]],
+  ["M", "emm", "ɛm", "Like English <i>m</i>.", "像拼音 m。",
+    [["die Mutter", "mother", "母亲"], ["die Milch", "milk", "牛奶"], ["der Mond", "moon", "月亮"]]],
+  ["N", "enn", "ɛn", "Like English <i>n</i>. <i>ng</i> is one sound, as in “singer” (never “finger”).", "像拼音 n。ng 是一个音，像拼音 -ng（不单独读出 g）。",
+    [["die Nase", "nose", "鼻子"], ["neu", "new", "新"], ["die Nacht", "night", "夜晚"]]],
+  ["O", "oh", "oː", "Long like <i>o</i> in “go” (without the glide), short like <i>o</i> in British “lot”.", "长音像“哦”（不滑音，双唇圆），短音更短更开。",
+    [["rot", "red", "红色"], ["das Ohr", "ear", "耳朵"], ["die Sonne", "sun", "太阳"]]],
+  ["P", "peh", "peː", "Like English <i>p</i>, with a puff of air.", "像拼音 p（送气）。",
+    [["der Park", "park", "公园"], ["die Pizza", "pizza", "披萨"], ["das Papier", "paper", "纸"]]],
+  ["Q", "koo", "kuː", "Always <i>qu</i>, said “kv”: <i>Quadrat</i> = “kva-DRAHT”.", "永远写作 qu，读作“kv”：Quadrat 读作“kva-DRAHT”。",
+    [["die Qualität", "quality", "质量"], ["das Quadrat", "square", "正方形"], ["quer", "across", "横着"]]],
+  ["R", "err", "ɛʁ", "At the start: made at the back of the throat, a soft gargle (like French <i>r</i>). After a vowel it softens to an “a”: <i>Bruder</i> = “BROO-da”.", "开头的 r 在喉咙后面发，像轻轻漱口（拼音里没有这个音，接近拼音 h 但带振动）。元音后的 r 弱化成“啊”：Bruder 读作“BROO-da”。",
+    [["rot", "red", "红色"], ["das Radio", "radio", "收音机"], ["der Bruder", "brother", "兄弟"]]],
+  ["S", "ess", "ɛs", "Before a vowel it buzzes like <i>z</i> in “zoo”: <i>sieben</i>. At the end it's a normal <i>s</i>. <i>sp</i>/<i>st</i> at the start of a word = “shp”/“sht”.", "在元音前读浊音，像英语 zoo 的 z：sieben。在词尾读清音 s。词首的 sp/st 读作“shp”/“sht”。",
+    [["sieben", "seven", "七"], ["das Haus", "house", "房子"], ["die Straße", "street", "街道"]]],
+  ["T", "teh", "teː", "Like English <i>t</i>, with a puff of air.", "像拼音 t（送气）。",
+    [["der Tisch", "table", "桌子"], ["die Tür", "door", "门"], ["die Tomate", "tomato", "番茄"]]],
+  ["U", "oo", "uː", "Long like <i>oo</i> in “food”, short like <i>u</i> in “put”.", "长音像拼音 u（乌），短音更短。",
+    [["gut", "good", "好"], ["der Zug", "train", "火车"], ["die Mutter", "mother", "母亲"]]],
+  ["V", "fow", "faʊ", "Usually an <i>f</i>: <i>Vater</i> = “FAH-ta”. In borrowed words a <i>v</i>: <i>Vase</i>.", "一般读 f：Vater 读作“FAH-ta”。外来词里读英语的 v：Vase。",
+    [["der Vater", "father", "父亲"], ["der Vogel", "bird", "鸟"], ["die Vase", "vase", "花瓶"]]],
+  ["W", "veh", "veː", "Like English <i>v</i>: <i>Wasser</i> = “VAS-ser”. Never like English <i>w</i>.", "像英语的 v（上齿碰下唇）：Wasser 读作“VAS-ser”。不像拼音 w。",
+    [["das Wasser", "water", "水"], ["der Wein", "wine", "葡萄酒"], ["die Woche", "week", "星期"]]],
+  ["X", "iks", "ɪks", "Like <i>ks</i>, as in English “box”.", "读作 ks，像英语 box。",
+    [["das Taxi", "taxi", "出租车"], ["die Hexe", "witch", "女巫"], ["boxen", "to box", "拳击"]]],
+  ["Y", "ÜP-see-lon", "ˈʏpsilɔn", "Mostly like <i>ü</i>: <i>Typ</i>. In English words as in English: <i>Handy</i>.", "大多读作 ü：Typ。英语外来词按英语读：Handy。",
+    [["der Typ", "guy", "家伙"], ["die Physik", "physics", "物理"], ["das Handy", "mobile phone", "手机"]]],
+  ["Z", "tsett", "tsɛt", "Always <i>ts</i>, as in “cats”: <i>Zeit</i> = “tsite”.", "永远读 ts，像拼音 c（猜）：Zeit 读作“tsait”。",
+    [["die Zeit", "time", "时间"], ["zehn", "ten", "十"], ["die Pizza", "pizza", "披萨"]]],
+  ["Ä", "eh (a-umlaut)", "ɛː", "Like <i>e</i> in “bed”; long, like “air” without the r.", "像英语 bed 的 e；长音像英语 air（不带 r）。",
+    [["der Käse", "cheese", "奶酪"], ["die Äpfel", "apples", "苹果（复数）"], ["spät", "late", "晚"]]],
+  ["Ö", "ö (o-umlaut)", "øː", "Say “ay” as in “day”, then round your lips as for “oh”. No English sound like it.", "先发“诶”的音，再把嘴唇撅圆像发“哦”。英语和汉语里都没有这个音。",
+    [["schön", "beautiful", "美丽"], ["hören", "to hear", "听"], ["Österreich", "Austria", "奥地利"]]],
+  ["Ü", "ü (u-umlaut)", "yː", "Say “ee”, then round your lips as for “oo”. It's the <i>ü</i> of Chinese pinyin (绿 lǜ, 鱼 yú).", "就是拼音的 ü（绿 lǜ、鱼 yú）！先发 i，嘴唇撅圆。",
+    [["über", "over", "在……上方"], ["grün", "green", "绿色"], ["die Tür", "door", "门"]]],
+  ["ß", "ess-TSETT", "ɛsˈtsɛt", "A sharp <i>ss</i>, used after long vowels and <i>ei</i>/<i>au</i>: <i>Straße</i>, <i>heiß</i>. In capitals and in Switzerland it's written SS.", "清音 ss，用在长元音和 ei/au 后面：Straße、heiß。大写时和在瑞士写作 SS。",
+    [["die Straße", "street", "街道"], ["groß", "big", "大"], ["heiß", "hot", "热"]]]
+];
+
+// German sounds a Chinese speaker already knows from pinyin: [German, pinyin, explanation (中文), German example, 中文 example]
+const PINYIN = [
+  ["z, tz", "c", "德语 z = 拼音 c（送气的 ts）", "Zeit", "菜 cài"],
+  ["ü", "ü", "完全一样", "grün", "绿 lǜ"],
+  ["ch（a, o, u, au 后）", "h", "像拼音 h，但更用力，喉咙有摩擦", "Buch", "喝 hē"],
+  ["ch（i, e, ä, ö, ü 后和 -ig）", "x", "很接近拼音 x", "ich", "西 xī"],
+  ["j", "y", "一样", "ja", "呀 ya"],
+  ["ei, ai", "ai", "一样", "drei", "爱 ài"],
+  ["au", "ao", "一样", "Haus", "好 hǎo"],
+  ["ie", "i", "长音 i", "vier", "衣 yī"],
+  ["eu, äu", "oi", "拼音没有，像“哦伊”连读", "heute", "—"],
+  ["p, t, k", "p, t, k", "一样，都送气", "Tee", "他 tā"],
+  ["b, d, g", "b, d, g", "一样，不送气（词尾变成 p, t, k）", "Buch", "爸 bà"],
+  ["sch", "sh", "像拼音 sh，嘴唇再撅圆一点", "Schule", "书 shū"],
+  ["w", "—", "拼音没有：上齿轻碰下唇（英语的 v），不是拼音 w", "Wasser", "—"],
+  ["r（开头）", "—", "拼音没有：在喉咙后面发，像轻轻漱口", "rot", "—"],
+  ["ö", "—", "拼音没有：发“诶”时把嘴唇撅圆", "schön", "—"]
+];
+
+// practice words by sound: { id, en, zh, words: [German, English, 中文] }
+const ABC_PRACTICE = [
+  { id: "uml", en: "ä ö ü", zh: "变元音", words: [
+    ["das Mädchen", "girl", "女孩"], ["der Käse", "cheese", "奶酪"], ["schön", "beautiful", "美丽"], ["das Brötchen", "bread roll", "小面包"],
+    ["der Löffel", "spoon", "勺子"], ["müde", "tired", "累"], ["die Tür", "door", "门"], ["das Frühstück", "breakfast", "早餐"],
+    ["grün", "green", "绿色"], ["fünf", "five", "五"]] },
+  { id: "ch", en: "ch", zh: "", words: [
+    ["ich", "I", "我"], ["die Milch", "milk", "牛奶"], ["die Küche", "kitchen", "厨房"], ["sprechen", "to speak", "说"],
+    ["das Buch", "book", "书"], ["die Nacht", "night", "夜晚"], ["acht", "eight", "八"], ["der Kuchen", "cake", "蛋糕"],
+    ["lachen", "to laugh", "笑"], ["der Bauch", "belly", "肚子"]] },
+  { id: "sch", en: "sch · sp · st", zh: "", words: [
+    ["die Schule", "school", "学校"], ["der Tisch", "table", "桌子"], ["schnell", "fast", "快"], ["der Schuh", "shoe", "鞋"],
+    ["spielen", "to play", "玩"], ["der Sport", "sport", "运动"], ["die Stadt", "city", "城市"], ["der Stuhl", "chair", "椅子"],
+    ["die Straße", "street", "街道"], ["verstehen", "to understand", "理解"]] },
+  { id: "vow", en: "ei · ie · eu · au", zh: "复合元音", words: [
+    ["drei", "three", "三"], ["die Zeit", "time", "时间"], ["der Wein", "wine", "葡萄酒"], ["vier", "four", "四"],
+    ["der Brief", "letter", "信"], ["die Liebe", "love", "爱"], ["heute", "today", "今天"], ["der Freund", "friend", "朋友"],
+    ["die Häuser", "houses", "房子（复数）"], ["die Frau", "woman", "女士"], ["das Haus", "house", "房子"], ["das Auge", "eye", "眼睛"]] },
+  { id: "z", en: "z · tz · pf", zh: "", words: [
+    ["zehn", "ten", "十"], ["der Zug", "train", "火车"], ["das Zimmer", "room", "房间"], ["die Katze", "cat", "猫"],
+    ["jetzt", "now", "现在"], ["der Platz", "seat, square", "位置；广场"], ["der Apfel", "apple", "苹果"], ["der Kopf", "head", "头"],
+    ["das Pferd", "horse", "马"]] },
+  { id: "wv", en: "w · v · j · s", zh: "", words: [
+    ["das Wasser", "water", "水"], ["die Welt", "world", "世界"], ["der Vater", "father", "父亲"], ["viel", "a lot", "多"],
+    ["das Jahr", "year", "年"], ["der Junge", "boy", "男孩"], ["die Sonne", "sun", "太阳"], ["sieben", "seven", "七"],
+    ["die Suppe", "soup", "汤"], ["die Vase", "vase", "花瓶"]] },
+  { id: "r", en: "r · -er", zh: "", words: [
+    ["rot", "red", "红色"], ["der Regen", "rain", "雨"], ["das Brot", "bread", "面包"], ["die Reise", "trip", "旅行"],
+    ["der Bruder", "brother", "兄弟"], ["das Wetter", "weather", "天气"], ["der Lehrer", "teacher", "老师"], ["die Uhr", "clock", "钟表"],
+    ["hier", "here", "这里"], ["der Winter", "winter", "冬天"]] },
+  { id: "end", en: "word endings", zh: "词尾变音", words: [
+    ["gelb", "yellow", "黄色"], ["der Hund", "dog", "狗"], ["der Tag", "day", "天"], ["der Berg", "mountain", "山"],
+    ["das Kind", "child", "孩子"], ["der König", "king", "国王"], ["zwanzig", "twenty", "二十"], ["richtig", "right, correct", "正确"],
+    ["ruhig", "quiet", "安静"], ["das Glas", "glass", "玻璃杯"]] },
+  { id: "long", en: "long words", zh: "长单词", words: [
+    ["das Krankenhaus", "hospital", "医院"], ["das Flugzeug", "aeroplane", "飞机"], ["der Kühlschrank", "fridge", "冰箱"],
+    ["der Geburtstag", "birthday", "生日"], ["der Schmetterling", "butterfly", "蝴蝶"], ["das Eichhörnchen", "squirrel", "松鼠"],
+    ["die Sehenswürdigkeit", "sight, attraction", "名胜"], ["der Zungenbrecher", "tongue twister", "绕口令"]] },
+  { id: "twist", en: "tongue twisters", zh: "绕口令", words: [
+    ["Fischers Fritz fischt frische Fische.", "Fisher's Fritz fishes fresh fish.", "渔夫家的弗里茨捕新鲜的鱼。"],
+    ["Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid.", "Red cabbage stays red cabbage and a wedding dress stays a wedding dress.", "紫甘蓝还是紫甘蓝，婚纱还是婚纱。"],
+    ["Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben.", "Between two plum branches two swallows are twittering.", "两根李子树枝之间，两只燕子在叽叽喳喳。"],
+    ["Der Cottbuser Postkutscher putzt den Cottbuser Postkutschkasten.", "The Cottbus mail-coach driver cleans the Cottbus mail coach.", "科特布斯的邮车夫擦洗科特布斯的邮车。"]] }
+];
+
+// listening pairs: two words that differ in one sound. Each word is [German, English, 中文]
+const ABC_PAIRS = [
+  [["schon", "already", "已经"], ["schön", "beautiful", "美丽"]],
+  [["Bett", "bed", "床"], ["Beet", "flower bed", "花坛"]],
+  [["Stadt", "city", "城市"], ["Staat", "state", "国家"]],
+  [["Kirche", "church", "教堂"], ["Kirsche", "cherry", "樱桃"]],
+  [["Mutter", "mother", "母亲"], ["Mütter", "mothers", "母亲们"]],
+  [["Bruder", "brother", "兄弟"], ["Brüder", "brothers", "兄弟们"]],
+  [["vier", "four", "四"], ["für", "for", "为了"]],
+  [["Tier", "animal", "动物"], ["Tür", "door", "门"]],
+  [["Buch", "book", "书"], ["Bauch", "belly", "肚子"]],
+  [["lesen", "to read", "读"], ["lösen", "to solve", "解决"]],
+  [["Ofen", "oven", "烤箱"], ["offen", "open", "开着的"]],
+  [["Hüte", "hats", "帽子（复数）"], ["Hütte", "hut", "小屋"]],
+  [["Liter", "litre", "升"], ["Leiter", "ladder", "梯子"]],
+  [["Biene", "bee", "蜜蜂"], ["Bühne", "stage", "舞台"]],
+  [["Kuchen", "cake", "蛋糕"], ["Küchen", "kitchens", "厨房（复数）"]],
+  [["Hölle", "hell", "地狱"], ["Hülle", "cover", "外壳"]],
+  [["Wein", "wine", "葡萄酒"], ["Wien", "Vienna", "维也纳"]],
+  [["Nacht", "night", "夜晚"], ["nackt", "naked", "裸体的"]],
+  [["Zahl", "number", "数字"], ["Saal", "hall", "大厅"]],
+  [["Zeit", "time", "时间"], ["seit", "since", "自从"]],
+  [["wir", "we", "我们"], ["vier", "four", "四"]],
+  [["dich", "you", "你（宾格）"], ["Dach", "roof", "屋顶"]],
+  [["reisen", "to travel", "旅行"], ["reißen", "to tear", "撕"]],
+  [["Ecke", "corner", "角落"], ["Echse", "lizard", "蜥蜴"]],
+  [["Kasse", "till", "收银台"], ["Gasse", "alley", "小巷"]],
+  [["Tank", "tank", "油箱"], ["Dank", "thanks", "感谢"]],
+  [["Mann", "man", "男人"], ["Mond", "moon", "月亮"]],
+  [["Hund", "dog", "狗"], ["Hand", "hand", "手"]]
+];
+
+if (typeof ZH !== "undefined") {
+  ZH.intros.alphabet = "从这里开始：德语的 30 个字母，每个都可以点击听读音，并附有发音说明和例词。下面有德语和汉语拼音的发音对照、可以把任何单词拼读出来的工具，以及两种练习：先自己大声读单词，再点击核对；或者听一个词，选出你听到的是哪一个。";
+}

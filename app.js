@@ -13,6 +13,15 @@
  * ------------------------------------------------------------------ */
 
 const LESSONS = [
+  /* ========================= ALPHABET & SOUNDS ========================= */
+  {
+    id: "alphabet",
+    title: "Das Alphabet",
+    nav: "⓪ Alphabet & sounds",
+    intro: "Start here: the 30 letters of German, each with its name to tap and hear, how it sounds inside words, and example words. Below are the letter combinations, a tool that spells out any word, and two kinds of practice: read words aloud and check yourself, or listen and pick the word you heard.",
+    blocks: [ { type: "alphabet" } ]
+  },
+
   /* ========================= SENTENCE STRUCTURE ========================= */
   {
     id: "satzbau",
@@ -672,7 +681,7 @@ function renderTable(t) {
   t.head.forEach(h => {
     const th = document.createElement("th");
     th.textContent = h;
-    const hz = zhOf("cells", h);
+    const hz = !t.noZh && zhOf("cells", h);
     if (hz) th.appendChild(zhx("span", hz, "zh-cell"));
     htr.appendChild(th);
   });
@@ -696,7 +705,7 @@ function renderTable(t) {
         });
       } else {
         td.innerHTML = cell;
-        const z = zhOf("cells", cell) || zhOf("sounds", cell.replace(/<[^>]+>/g, ""));
+        const z = !t.noZh && (zhOf("cells", cell) || zhOf("sounds", cell.replace(/<[^>]+>/g, "")));
         if (z && z !== cell) td.appendChild(zhx("span", z, "zh-cell"));
       }
       tr.appendChild(td);
@@ -1267,6 +1276,381 @@ function renderPhrases() {
 }
 
 /* ------------------------------------------------------------------ *
+ *  ALPHABET & SOUNDS (data in alphabet.js)
+ * ------------------------------------------------------------------ */
+const letterSay = l => (l === "ß" ? "Eszett" : l);
+
+// a heading with an optional Chinese subtitle
+function abcHeading(tag, en, zh) {
+  const h = document.createElement(tag);
+  h.textContent = en;
+  if (zh) h.appendChild(zhx("small", zh, "zh-inline"));
+  return h;
+}
+
+// a German word or phrase to tap, with its English and Chinese meaning underneath
+function abcWord(cls, [de, en, zh]) {
+  return speakButton(cls, de, b => {
+    const w = document.createElement("span");
+    w.className = "abc-de";
+    const m = de.match(/^(der|die|das) (.+)$/);
+    if (m) {
+      const a = document.createElement("span");
+      a.className = "art art-" + m[1];
+      a.textContent = m[1];
+      w.append(a, " " + m[2]);
+    } else w.textContent = de;
+    const mean = document.createElement("span");
+    mean.className = "abc-mean";
+    mean.textContent = en;
+    if (zh) mean.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + zh;
+    b.append(w, mean);
+  });
+}
+
+// speak a list of texts one after another, marking each element while it is spoken
+function playSequence(items, gap, onDone) {
+  let i = 0, alive = true, timer = null, fallback = null;
+  const stop = () => {
+    alive = false;
+    clearTimeout(timer); clearTimeout(fallback);
+    if (synth) synth.cancel();
+    items.forEach(it => it.el && it.el.classList.remove("speaking"));
+    if (activeStop === stop) activeStop = null;
+  };
+  const next = () => {
+    if (!alive) return;
+    if (i >= items.length) { stop(); onDone && onDone(); return; }
+    const it = items[i++];
+    let done = false;
+    const after = () => {
+      if (done || !alive) return;
+      done = true;
+      clearTimeout(fallback);
+      it.el && it.el.classList.remove("speaking");
+      timer = setTimeout(next, gap);
+    };
+    clearSpeaking();
+    if (it.el) { it.el.classList.add("speaking"); if (it.scroll) it.el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    fallback = setTimeout(after, 1500 + it.text.length * (slow ? 160 : 110)); // Safari can miss onend
+    speak(it.text, null, after);
+  };
+  if (activeStop) activeStop();
+  activeStop = stop;
+  next();
+  return stop;
+}
+
+function renderAlphabet() {
+  const root = document.createElement("div");
+  root.className = "abc";
+  if (typeof ALPHABET === "undefined") { root.textContent = "Alphabet failed to load."; return root; }
+
+  /* --- the letters --- */
+  const lettersBlock = document.createElement("div");
+  lettersBlock.className = "block";
+  lettersBlock.appendChild(abcHeading("h3", "The 30 letters", "30 个字母"));
+  const tip = document.createElement("p");
+  tip.className = "abc-tip";
+  tip.innerHTML = "Tap a letter to hear its name, a word to hear the word. The name in quotes is how you'd say the letter when spelling.";
+  tip.appendChild(zhx("span", "点击字母听字母名称，点击单词听单词。引号里是拼写时字母的读法。", "zh-cell"));
+  lettersBlock.appendChild(tip);
+
+  const playBar = document.createElement("div");
+  playBar.className = "abc-bar";
+  const playAll = document.createElement("button");
+  playAll.type = "button";
+  playAll.className = "pill";
+  playAll.textContent = "▶ Play the alphabet";
+  playBar.appendChild(playAll);
+  lettersBlock.appendChild(playBar);
+
+  const grid = document.createElement("div");
+  grid.className = "abc-grid";
+  const letterBtns = [];
+  ALPHABET.forEach(([L, name, ipa, en, zh, ex]) => {
+    const card = document.createElement("div");
+    card.className = "abc-card";
+    const top = document.createElement("div");
+    top.className = "abc-top";
+    const lb = speakButton("abc-letter", letterSay(L), b => {
+      b.textContent = L === "ß" ? "ß" : L + L.toLowerCase();
+      b.title = "Tap to hear the letter";
+    });
+    letterBtns.push(lb);
+    const nm = document.createElement("span");
+    nm.className = "abc-name";
+    nm.innerHTML = "“" + name + "” <small>/" + ipa + "/</small>";
+    top.append(lb, nm);
+    const how = document.createElement("div");
+    how.className = "abc-how";
+    how.innerHTML = en;
+    how.appendChild(zhx("div", zh, "zh-cell"));
+    const exs = document.createElement("div");
+    exs.className = "abc-exs";
+    ex.forEach(w => exs.appendChild(abcWord("abc-word", w)));
+    card.append(top, how, exs);
+    grid.appendChild(card);
+  });
+  lettersBlock.appendChild(grid);
+  root.appendChild(lettersBlock);
+
+  let stopAll = null;
+  const resetPlay = () => { stopAll = null; playAll.textContent = "▶ Play the alphabet"; };
+  playAll.addEventListener("click", () => {
+    if (stopAll) { stopAll(); resetPlay(); return; }
+    playAll.textContent = "■ Stop";
+    stopAll = playSequence(ALPHABET.map(([L], i) => ({ text: letterSay(L), el: letterBtns[i], scroll: true })), 350, resetPlay);
+  });
+
+  /* --- letter combinations (the same rules as the sound key in ⑦) --- */
+  if (typeof SOUND_RULES !== "undefined") {
+    const combo = document.createElement("div");
+    combo.className = "block";
+    combo.appendChild(abcHeading("h3", "Letter combinations", "字母组合"));
+    const p = document.createElement("p");
+    p.className = "abc-tip";
+    p.innerHTML = "Some letters team up into one sound. These are the ones to know; every other letter is read as above. <b>Every letter is spoken</b>: there's no silent e.";
+    p.appendChild(zhx("span", "有些字母组合起来只发一个音。需要记住的就是下面这些，其余字母都按上面的读法。<b>每个字母都要读出来</b>：德语没有不发音的 e。", "zh-cell"));
+    combo.appendChild(p);
+    combo.appendChild(renderTable({
+      caption: "Letters → sounds", head: ["Letters", "Sounds like", "Examples (tap)"], speakCol: 2,
+      rows: SOUND_RULES.map(r => ["<b>" + r.label + "</b>", r.sounds, r.examples])
+    }));
+    root.appendChild(combo);
+  }
+
+  /* --- German and pinyin (shown only with 中文 on) --- */
+  if (typeof PINYIN !== "undefined") {
+    const py = document.createElement("div");
+    py.className = "block zhx";
+    py.lang = "zh-Hans";
+    const h = document.createElement("h3");
+    h.textContent = "德语发音 ↔ 汉语拼音";
+    py.appendChild(h);
+    const p = document.createElement("p");
+    p.className = "abc-tip";
+    p.textContent = "会说中文的话，很多德语发音你已经会了。下表是可以直接用拼音来记的音，以及拼音里没有、需要专门练的音。";
+    py.appendChild(p);
+    const t = renderTable({ caption: "对照表", head: ["德语", "拼音", "说明", "德语例词", "拼音例字"], speakCol: 3, rows: PINYIN, noZh: true });
+    py.appendChild(t);
+    root.appendChild(py);
+  }
+
+  /* --- spell any word --- */
+  const spell = document.createElement("div");
+  spell.className = "block";
+  spell.appendChild(abcHeading("h3", "Spell it", "拼读"));
+  const sp = document.createElement("p");
+  sp.className = "abc-tip";
+  sp.innerHTML = "Germans spell names on the phone all the time: <i>Wie schreibt man das?</i> (How do you spell that?). Type a word, your name for example, and hear it spelled letter by letter.";
+  sp.appendChild(zhx("span", "德国人打电话时经常要拼读名字：<i>Wie schreibt man das?</i>（这个怎么拼？）。输入一个词，比如你的名字，听它一个字母一个字母地拼出来。", "zh-cell"));
+  spell.appendChild(sp);
+  const sRow = document.createElement("div");
+  sRow.className = "abc-bar";
+  const sIn = document.createElement("input");
+  sIn.type = "text";
+  sIn.className = "dict-search abc-spell-in";
+  sIn.placeholder = "e.g. Müller";
+  sIn.value = "Müller";
+  sIn.setAttribute("aria-label", "Word to spell");
+  sIn.autocomplete = "off";
+  sIn.spellcheck = false;
+  const sBtn = document.createElement("button");
+  sBtn.type = "button";
+  sBtn.className = "pill";
+  sBtn.textContent = "🔤 Spell it";
+  sRow.append(sIn, sBtn);
+  const tiles = document.createElement("div");
+  tiles.className = "abc-tiles";
+  spell.append(sRow, tiles);
+  root.appendChild(spell);
+  const doSpell = () => {
+    const letters = [...sIn.value].filter(c => /\p{L}/u.test(c)).slice(0, 30);
+    tiles.innerHTML = "";
+    if (!letters.length) return;
+    const items = letters.map(c => {
+      const t = document.createElement("span");
+      t.className = "abc-tile";
+      t.textContent = c === "ß" ? "ß" : c.toUpperCase();
+      tiles.appendChild(t);
+      return { text: letterSay(c === "ß" ? "ß" : c.toUpperCase()), el: t };
+    });
+    playSequence(items, 220, () => speak(sIn.value.trim()));
+  };
+  sBtn.addEventListener("click", doSpell);
+  sIn.addEventListener("keydown", e => { if (e.key === "Enter") doSpell(); });
+
+  /* --- practice: read words aloud --- */
+  const prac = document.createElement("div");
+  prac.className = "block";
+  prac.appendChild(abcHeading("h3", "Practice: read it aloud", "练习：大声读出来"));
+  const pp = document.createElement("p");
+  pp.className = "abc-tip";
+  pp.textContent = "Pick a sound. Read the word out loud yourself first, then tap Check to hear it and see what it means.";
+  pp.appendChild(zhx("span", "选一类发音。先自己大声读这个词，再点“Check”听正确读音并看意思。", "zh-cell"));
+  prac.appendChild(pp);
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Sound to practise");
+  let group = ABC_PRACTICE[0], order = [], pos = 0;
+  const chipEls = ABC_PRACTICE.map(g => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "chip" + (g === group ? " active" : "");
+    c.setAttribute("aria-pressed", String(g === group));
+    c.textContent = g.en;
+    if (g.zh) c.appendChild(zhx("span", "", "abc-chip-zh")).textContent = " " + g.zh;
+    c.addEventListener("click", () => {
+      group = g;
+      chipEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
+      startGroup();
+    });
+    chips.appendChild(c);
+    return c;
+  });
+  prac.appendChild(chips);
+
+  const flash = document.createElement("div");
+  flash.className = "abc-flash";
+  const fCount = document.createElement("div");
+  fCount.className = "abc-count";
+  const fWord = document.createElement("div");
+  fWord.className = "abc-big";
+  fWord.lang = "de";
+  const fMean = document.createElement("div");
+  fMean.className = "abc-reveal";
+  const fBtns = document.createElement("div");
+  fBtns.className = "abc-bar";
+  const check = document.createElement("button");
+  check.type = "button";
+  check.className = "pill";
+  check.textContent = "🔊 Check";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "pill";
+  next.textContent = "Next →";
+  fBtns.append(check, next);
+  flash.append(fCount, fWord, fMean, fBtns);
+  prac.appendChild(flash);
+
+  const list = document.createElement("div");
+  list.className = "abc-list";
+  prac.appendChild(list);
+  root.appendChild(prac);
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function showCard() {
+    const [de, en, zh] = group.words[order[pos]];
+    fCount.textContent = (pos + 1) + " / " + order.length;
+    fWord.textContent = de;
+    fWord.classList.toggle("abc-long", de.length > 24);
+    fMean.innerHTML = "";
+    fMean.hidden = true;
+    const e = document.createElement("span"); e.textContent = en;
+    fMean.appendChild(e);
+    if (zh) fMean.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + zh;
+  }
+  function startGroup() {
+    order = shuffle(group.words.map((_, i) => i));
+    pos = 0;
+    showCard();
+    list.innerHTML = "";
+    group.words.forEach(w => list.appendChild(abcWord("abc-word", w)));
+  }
+  check.addEventListener("click", () => {
+    fMean.hidden = false;
+    clearSpeaking();
+    fWord.classList.add("speaking");
+    speak(group.words[order[pos]][0], null, () => fWord.classList.remove("speaking"));
+  });
+  next.addEventListener("click", () => { pos = (pos + 1) % order.length; if (pos === 0) shuffle(order); showCard(); });
+  startGroup();
+
+  /* --- practice: listen and pick --- */
+  const quiz = document.createElement("div");
+  quiz.className = "block";
+  quiz.appendChild(abcHeading("h3", "Practice: which word did you hear?", "练习：你听到的是哪个词？"));
+  const qp = document.createElement("p");
+  qp.className = "abc-tip";
+  qp.textContent = "Each pair differs in just one sound (schon / schön, Bett / Beet). Listen, then tap the word you heard.";
+  qp.appendChild(zhx("span", "每组两个词只差一个音（schon / schön、Bett / Beet）。听一遍，然后点你听到的那个词。", "zh-cell"));
+  quiz.appendChild(qp);
+  const qBar = document.createElement("div");
+  qBar.className = "abc-bar";
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "pill";
+  again.textContent = "🔁 Hear it again";
+  const score = document.createElement("span");
+  score.className = "abc-score";
+  score.setAttribute("aria-live", "polite");
+  qBar.append(again, score);
+  const opts = document.createElement("div");
+  opts.className = "abc-opts";
+  const qNext = document.createElement("button");
+  qNext.type = "button";
+  qNext.className = "pill abc-qnext";
+  qNext.textContent = "Next pair →";
+  quiz.append(qBar, opts, qNext);
+  root.appendChild(quiz);
+
+  let right = 0, tries = 0, target = null, answered = false, pairOrder = shuffle(ABC_PAIRS.map((_, i) => i)), pairPos = -1;
+  const showScore = () => { score.textContent = tries ? right + " / " + tries + " right" : ""; if (tries) score.appendChild(zhx("span", "", "")).textContent = "（答对 " + right + " / " + tries + "）"; };
+  function newPair() {
+    pairPos = (pairPos + 1) % pairOrder.length;
+    if (pairPos === 0) shuffle(pairOrder);
+    const pair = shuffle(ABC_PAIRS[pairOrder[pairPos]].slice());
+    target = pair[Math.floor(Math.random() * 2)];
+    answered = false;
+    qNext.hidden = true;
+    opts.innerHTML = "";
+    pair.forEach(w => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "abc-opt";
+      const de = document.createElement("span"); de.className = "abc-de"; de.textContent = w[0];
+      const m = document.createElement("span"); m.className = "abc-mean"; m.hidden = true; m.textContent = w[1];
+      if (w[2]) m.appendChild(zhx("span", "", "abc-zh")).textContent = " · " + w[2];
+      b.append(de, m);
+      b.addEventListener("click", () => {
+        if (!answered) {
+          answered = true;
+          tries++;
+          if (w === target) right++;
+          opts.querySelectorAll(".abc-opt").forEach(x => x.classList.add("done"));
+          opts.querySelectorAll(".abc-mean").forEach(x => { x.hidden = false; });
+          b.classList.add(w === target ? "right" : "wrong");
+          if (w !== target) opts.querySelectorAll(".abc-opt")[pair.indexOf(target)].classList.add("right");
+          showScore();
+          qNext.hidden = false;
+          toast(w === target ? "Richtig! ✓ 对了" : "It was “" + target[0] + "” · 是 " + target[0]);
+        }
+        clearSpeaking();
+        speak(w[0]);
+      });
+      opts.appendChild(b);
+    });
+  }
+  const play = () => { clearSpeaking(); speak(target[0]); };
+  again.addEventListener("click", play);
+  qNext.addEventListener("click", () => { newPair(); play(); });
+  newPair();
+  showScore();
+  const startQuiz = document.createElement("button");
+  startQuiz.type = "button";
+  startQuiz.className = "pill";
+  startQuiz.textContent = "▶ Start";
+  qBar.prepend(startQuiz);
+  again.hidden = true;
+  opts.hidden = true;
+  startQuiz.addEventListener("click", () => { startQuiz.remove(); again.hidden = false; opts.hidden = false; play(); });
+
+  return root;
+}
+
+/* ------------------------------------------------------------------ *
  *  GRAMMAR VS ENGLISH (data in grammar.js)
  * ------------------------------------------------------------------ */
 const LEVELS = { same: "Same as English", similar: "Similar to English", different: "Different from English" };
@@ -1459,6 +1843,8 @@ function renderLesson(lesson) {
       sec.appendChild(renderGrammar());
     } else if (b.type === "phrases") {
       sec.appendChild(renderPhrases());
+    } else if (b.type === "alphabet") {
+      sec.appendChild(renderAlphabet());
     } else if (b.type === "similar") {
       (card || sec).appendChild(renderSimilar());
     }

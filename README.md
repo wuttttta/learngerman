@@ -7,6 +7,7 @@ An interactive, zero-dependency German learning site.
 - **🐢 Slow** toggles a slower reading speed for learners.
 
 ## Lessons
+0. **Das Alphabet** (⓪ Alphabet & sounds, the first tab) — the 30 letters (A–Z, Ä Ö Ü ß), each with its spoken name, how it sounds in words and three example words; ▶ plays the whole alphabet. Then the letter combinations, a German ↔ pinyin table for Chinese speakers (shown with 中文 on), a tool that spells any typed word letter by letter, a read-aloud flashcard drill (10 sound groups, from ä ö ü to tongue twisters) and a listening quiz on 28 pairs that differ in one sound (schon / schön). Data in `alphabet.js`, with its Chinese built in.
 1. **Satzbau** — sentence structure: SVO, the V2 rule, TeKaMoLo, modal verbs, separable verbs, subordinate clauses, questions.
 2. **Zeitformen** — the six German tenses (Präsens, Perfekt, Präteritum, Plusquamperfekt, Futur I & II) with conjugation tables.
 3. **Die vier Fälle** — the four cases and the definite-article table.
@@ -20,7 +21,7 @@ An interactive, zero-dependency German learning site.
 
 8. **Grammatik ↔ English** — 29 grammar topics (nouns & articles, verbs, word order, adjectives & more), each with the German rule next to the English one, a same/similar/different badge, example pairs, the typical English-speaker mistake and a link to the full lesson. Data in `grammar.js`.
 
-**Chinese (中文)** runs through the whole site: every example sentence, note, rule card, table, lesson intro, dictionary meaning and grammar rule has a Chinese version. In tabs ⑦ and ⑧ it is a third column on wide screens. The 中文 button in the header turns it all off. The translations live in `zh.js` (titles + tabs ⑦⑧), `zh-lessons.js` (intros, rules, notes, tables, sound key, grammar boxes) , `zh-dict.js` (dictionary) and `zh-similar.js` (the real meaning of each of the 4,390 German words in the ⑥ look-alike explorer, so false friends stand out), keyed by the source text, so the content files stay unchanged. The dictionary and the look-alikes can also be searched in Chinese. `zh-similar.js` follows `similar.js`: if that is rebuilt with new words, add their meanings.
+**Chinese (中文)** runs through the whole site: every example sentence, note, rule card, table, lesson intro, dictionary meaning and grammar rule has a Chinese version. In tabs ⑦ and ⑧ it is a third column on wide screens. The 中文 button in the header turns it all off. The translations live in `zh.js` (titles + tabs ⑦⑧), `zh-lessons.js` (intros, rules, notes, tables, sound key, grammar boxes), `zh-dict.js` (dictionary) and `zh-similar.js` (the real meaning of each of the 4,390 German words in the ⑥ look-alike explorer, so false friends stand out), keyed by the source text, so the content files stay unchanged. The dictionary and the look-alikes can also be searched in Chinese. `zh-similar.js` follows `similar.js`: if that is rebuilt with new words, add their meanings.
 
 ## Stack
 Plain HTML + CSS + JS. No build step. Deploys as a static site on Vercel.
