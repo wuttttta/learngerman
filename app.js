@@ -476,7 +476,7 @@ const LESSONS = [
     id: "saetze",
     title: "Alltagssätze",
     nav: "⑦ Common sentences",
-    intro: "90 sentences you'll actually use, side by side with English. Tap any word to hear it, ▶ to hear the whole sentence, and use 🐢 Slow to hear it clearly. Under each sentence are the sounds to notice. Tap one to hear an example. Then press 🎧 Listen & repeat and say each sentence out loud after the voice.",
+    intro: "90 sentences you'll actually use, side by side with English and Chinese (中文; turn it off with the button at the top). Tap any word to hear it, ▶ to hear the whole sentence, and use 🐢 Slow to hear it clearly. Under each sentence are the sounds to notice. Tap one to hear an example. Then press 🎧 Listen & repeat and say each sentence out loud after the voice.",
     blocks: [ { type: "phrases" } ]
   },
 
@@ -621,6 +621,15 @@ function renderExample(ex) {
   en.className = "en";
   en.textContent = ex.en;
   wrap.appendChild(en);
+
+  if (ex.zh) {
+    const zh = document.createElement("div");
+    zh.className = "zh";
+    zh.lang = "zh-Hans";
+    zh.textContent = ex.zh;
+    wrap.appendChild(zh);
+    wrap.classList.add("has-zh");
+  }
 
   if (ex.note) {
     const n = document.createElement("div");
@@ -1008,6 +1017,18 @@ function renderSimilar() {
  *  COMMON SENTENCES (data + sound rules in sentences.js)
  * ------------------------------------------------------------------ */
 let activeStop = null; // stops a running Listen & repeat when the tab changes
+
+// Chinese translations (zh.js), shown as a third column; the 中文 header button hides them
+const zhSentence = de => (typeof ZH !== "undefined" && ZH.s[de]) || "";
+function zhTitle(de) {
+  const t = typeof ZH !== "undefined" && ZH.titles[de];
+  if (!t) return null;
+  const el = document.createElement("small");
+  el.className = "zh zh-title";
+  el.lang = "zh-Hans";
+  el.textContent = t;
+  return el;
+}
 const MAX_TIPS = 6;
 
 // the sound rules a sentence uses, each with the first word that shows it
@@ -1078,7 +1099,7 @@ function renderPhrases() {
   seg.className = "seg";
   seg.setAttribute("role", "group");
   seg.setAttribute("aria-label", "What to show");
-  const MODES = [["both", "German + English"], ["hide-en", "Hide English"], ["hide-de", "Hide German"]];
+  const MODES = [["both", "Show all"], ["hide-en", "Hide translations"], ["hide-de", "Hide German"]];
   const modeEls = MODES.map(([m, label]) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -1107,7 +1128,7 @@ function renderPhrases() {
 
   const cols = document.createElement("div");
   cols.className = "phr-cols";
-  cols.innerHTML = "<span>Deutsch</span><span>English</span>";
+  cols.innerHTML = '<span>Deutsch</span><span>English</span><span class="zh" lang="zh-Hans">中文</span>';
   root.appendChild(cols);
 
   // sentence groups
@@ -1121,9 +1142,10 @@ function renderPhrases() {
     const deT = document.createElement("span"); deT.textContent = g.de;
     const enT = document.createElement("small"); enT.textContent = g.en;
     h.append(deT, enT);
+    const zt = zhTitle(g.de); if (zt) h.appendChild(zt);
     el.appendChild(h);
     const cards = g.items.map(([de, en, note]) => {
-      const ex = renderExample({ de, en, note });
+      const ex = renderExample({ de, en, note, zh: zhSentence(de) });
       ex.dataset.de = de;
       const tips = soundTips(de);
       if (tips.length) {
@@ -1150,10 +1172,10 @@ function renderPhrases() {
 
   // in a hide mode, the first tap on a hidden side reveals it (instead of speaking)
   root.addEventListener("click", ev => {
-    const side = ev.target.closest(".ex .de, .ex .en");
+    const side = ev.target.closest(".ex .de, .ex .en, .ex .zh");
     if (!side || side.classList.contains("revealed")) return;
     const hidden = (root.classList.contains("hide-de") && side.classList.contains("de")) ||
-                   (root.classList.contains("hide-en") && side.classList.contains("en"));
+                   (root.classList.contains("hide-en") && (side.classList.contains("en") || side.classList.contains("zh")));
     if (!hidden) return;
     side.classList.add("revealed");
     ev.stopPropagation();
@@ -1286,6 +1308,7 @@ function renderGrammar() {
     const a = document.createElement("span"); a.textContent = de;
     const b = document.createElement("small"); b.textContent = en;
     h.append(a, b);
+    const zt = zhTitle(de); if (zt) h.appendChild(zt);
     el.appendChild(h);
     root.appendChild(el);
     return { id, el, topics: [] };
@@ -1300,7 +1323,9 @@ function renderGrammar() {
     const title = document.createElement("span"); title.className = "gram-name"; title.textContent = t.de;
     const sub = document.createElement("small"); sub.textContent = t.en;
     const badge = document.createElement("span"); badge.className = "lvl lvl-" + t.lvl; badge.textContent = LEVELS[t.lvl];
-    h.append(num, title, sub, badge);
+    h.append(num, title, sub);
+    const zt = zhTitle(t.de); if (zt) h.appendChild(zt);
+    h.appendChild(badge);
     card.appendChild(h);
 
     const cmp = document.createElement("div");
@@ -1316,7 +1341,7 @@ function renderGrammar() {
     card.appendChild(cmp);
 
     if (t.table) card.appendChild(renderTable(t.table));
-    t.ex.forEach(([de, en, note]) => card.appendChild(renderExample({ de, en, note })));
+    t.ex.forEach(([de, en, note]) => card.appendChild(renderExample({ de, en, note, zh: zhSentence(de) })));
 
     if (t.trap) {
       const trap = document.createElement("div");
@@ -1453,6 +1478,20 @@ function start() {
     speedBtn.textContent = slow ? "🐢 Slow ✓" : "🐢 Slow";
     toast(slow ? "Slow speech on" : "Normal speed");
   });
+
+  // 中文 on/off (remembered); on by default
+  const zhBtn = document.getElementById("zhBtn");
+  let showZh = true;
+  try { showZh = localStorage.getItem("showZh") !== "0"; } catch (e) {}
+  const setZh = on => {
+    showZh = on;
+    document.body.classList.toggle("no-zh", !on);
+    zhBtn.setAttribute("aria-pressed", String(on));
+    zhBtn.textContent = on ? "中文 ✓" : "中文";
+    try { localStorage.setItem("showZh", on ? "1" : "0"); } catch (e) {}
+  };
+  setZh(showZh);
+  zhBtn.addEventListener("click", () => { setZh(!showZh); toast(showZh ? "中文翻译：开" : "中文翻译：关"); });
 
   pickVoice();
   if (synth) synth.onvoiceschanged = pickVoice;

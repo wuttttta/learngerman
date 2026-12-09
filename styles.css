@@ -198,6 +198,15 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
   .sbs .ex .en{grid-column:2;grid-row:1;margin-top:0;padding:3px 40px 0 0;font-size:1rem;color:var(--ink);opacity:.8}
   .sbs .ex .en::before{content:none}
   .sbs .ex .note,.sbs .ex .phr-tips{grid-column:1/-1}
+  /* three columns when there's a Chinese translation */
+  .sbs .ex.has-zh{grid-template-columns:1.3fr 1fr 1fr}
+  .sbs .ex.has-zh .en{padding-right:0}
+  .sbs .ex .zh{grid-column:3;grid-row:1;margin-top:0;padding:3px 40px 0 0;font-size:1rem;color:var(--ink);opacity:.8}
+  .sbs .ex .zh::before{content:none}
+  body.no-zh .sbs .ex.has-zh{grid-template-columns:1fr 1fr}
+  body.no-zh .sbs .ex.has-zh .en{padding-right:40px}
+  .phr-cols{grid-template-columns:1.3fr 1fr 1fr}
+  body.no-zh .phr-cols{grid-template-columns:1fr 1fr}
   .gram .gram-cmp{grid-template-columns:1fr 1fr}
 }
 
@@ -227,6 +236,15 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
   border-radius:999px;padding:6px 12px;cursor:pointer}
 .gram-more:hover{border-color:var(--accent)}
 
+/* Chinese */
+.zh{color:var(--muted);font-size:.92rem;margin-top:2px;font-family:var(--sans),"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.ex .zh::before{content:"中 ";opacity:.5;font-size:.8em}
+.zh-title{color:var(--muted);font-weight:400;font-size:.85rem}
+.phr-cols .zh{font:inherit;margin:0;color:inherit}
+body.no-zh .zh{display:none !important}
+.pill[lang="zh-Hans"][aria-pressed="true"]{border-color:var(--accent)}
+.phr.hide-en .ex .zh:not(.revealed){filter:blur(7px);cursor:pointer;user-select:none}
+
 [hidden]{display:none !important}
 
 .foot{color:var(--muted);font-size:.82rem;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
@@ -238,7 +256,11 @@ td .pron{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media (max-width:560px){
-  .brand h1{font-size:1.1rem}
+  .brand h1{font-size:1.1rem;white-space:nowrap}
+  .top .wrap{gap:8px}
+  .brand{gap:10px}
+  .controls{gap:6px}
+  .controls .pill{padding:6px 9px}
   .tag{display:none}
   .de{font-size:1.1rem}
 }
