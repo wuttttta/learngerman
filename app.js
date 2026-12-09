@@ -397,7 +397,7 @@ const LESSONS = [
     id: "woerterbuch",
     title: "Wörterbuch",
     nav: "⑤ Dictionary",
-    intro: "The everyday words you'll meet first, each with real example sentences. Search in German or English, filter by word type, and tap anything to hear it.",
+    intro: "The everyday words you'll meet first, each with its pronunciation in IPA (see “How to read the pronunciation”) and real example sentences. Search in German, English or Chinese, filter by word type, and tap anything to hear it.",
     blocks: [ { type: "dict" } ]
   },
 
@@ -769,6 +769,13 @@ function renderDictEntry(e) {
     }
     b.append(e.de);
   }));
+  if (typeof IPA !== "undefined" && IPA[e.de]) {
+    const ipa = document.createElement("span");
+    ipa.className = "dict-ipa";
+    ipa.title = "Pronunciation (IPA) · 国际音标";
+    ipa.textContent = "/" + IPA[e.de] + "/";
+    head.appendChild(ipa);
+  }
   const type = document.createElement("span");
   type.className = "dict-type";
   type.textContent = DICT_TYPE_LABEL[e.t];
@@ -860,6 +867,36 @@ function renderDictionary() {
   meta.append(count, legend, random);
   bar.appendChild(meta);
   root.appendChild(bar);
+
+  // how to read the IPA after each word
+  if (typeof IPA_KEY !== "undefined") {
+    const key = document.createElement("details");
+    key.className = "block dict-ipakey";
+    const sum = document.createElement("summary");
+    sum.textContent = "How to read the pronunciation /…/";
+    sum.appendChild(zhx("span", "", "zh-inline")).textContent = "怎么看音标";
+    key.appendChild(sum);
+    const p = document.createElement("p");
+    p.className = "abc-tip";
+    p.innerHTML = "After each word is its pronunciation in the International Phonetic Alphabet (IPA), as in German dictionaries. Most letters mean what they look like; these are the ones to learn. Tap an example to hear it.";
+    p.appendChild(zhx("span", "每个单词后面是国际音标（IPA），和德语词典里的写法一样。大部分符号和字母读音相同，需要记住的是下面这些。点击例词可以听读音。", "zh-cell"));
+    key.appendChild(p);
+    const t = renderTable({
+      caption: "IPA symbols", head: ["Symbol", "Example (tap)", "Meaning"], speakCol: 1, noZh: true,
+      rows: IPA_KEY.map(([sym, ex, en, zh]) => [sym, ex.split(" ").pop(), en + '<span class="zhx zh-cell" lang="zh-Hans">' + zh + "</span>"])
+    });
+    // show the example's IPA next to the word it speaks
+    t.querySelectorAll("tbody tr").forEach((tr, i) => {
+      const td = tr.children[1];
+      const ipa = document.createElement("span");
+      ipa.className = "dict-ipa";
+      ipa.textContent = " /" + IPA_KEY[i][1].split(" ").slice(0, -1).join(" ") + "/";
+      td.appendChild(ipa);
+      tr.children[0].classList.add("ipa-sym");
+    });
+    key.appendChild(t);
+    root.appendChild(key);
+  }
 
   // alphabetical list with letter headers
   const list = document.createElement("div");

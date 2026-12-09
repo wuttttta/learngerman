@@ -349,3 +349,11 @@ body.no-zh .zh,body.no-zh .zhx{display:none !important}
 }
 .abc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .abc .block{scroll-margin-top:10px}
+
+/* IPA in the dictionary */
+.dict-ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Noto Sans","Segoe UI","Lucida Grande","Arial Unicode MS",sans-serif;
+  color:var(--muted);font-size:.95rem;font-weight:400;letter-spacing:.01em}
+.dict-ipakey{margin:6px 0 10px;padding:10px 14px}
+.dict-ipakey summary{cursor:pointer;font-weight:600}
+.dict-ipakey .abc-tip{margin-top:8px}
+.ipa-sym{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Noto Sans","Segoe UI",sans-serif;font-size:1.15rem;white-space:nowrap}
