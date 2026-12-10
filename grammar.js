@@ -10,7 +10,7 @@
      deRule   the German rule (HTML)
      enRule   the English rule it maps onto (HTML)
      deZh, enZh  optional Chinese of the two rules (else ZH.grammar in zh-lessons.js)
-     table    optional { caption, head, rows, speakCol, zh } (same as a lesson table block; speakCol may be a
+     table    optional { caption, head, rows, speakCol, zh } (or tables: a list of them) (same as a lesson table block; speakCol may be a
               column number, a list of them or "all"; zh maps its English caption, heads and cells to Chinese)
      ex       example pairs [German, English, note?, Chinese?, Chinese note?] (Chinese else from ZH.s / ZH.notes)
      trap     optional [wrong German, right German]: the typical mistake of an English speaker
@@ -72,6 +72,186 @@ const GRAMMAR = [
       ["Das Mädchen liest ein Buch.","The girl is reading a book.","-chen always makes a noun neuter, even a girl.","那个女孩在看书。","-chen 结尾的名词永远是中性，即使指女孩。"]
     ],
     trap: ["Der Zeitung ist neu.","Die Zeitung ist neu."] },
+
+  { sec: "nouns", de: "Maskulinum: der", en: "Masculine nouns", zh: "阳性名词：der", lvl: "different",
+    deRule: "Masculine nouns take <b>der</b> (Akk <b>den</b>, Dat <b>dem</b>, Gen <b>des</b> + -s); on this site they are <span class=\"art art-der\">blue</span>. Clues by <b>meaning</b>: male people and animals, days, months, seasons, times of day, weather and the points of the compass, alcoholic drinks, car makes, and nouns made from a bare verb stem (<i>der Anfang</i>). Clues by <b>ending</b>: -er for a person or tool, -ling, -ismus, -ig, -ich, -ant, -ent, -ist, -or, -eur.",
+    enRule: "No masculine words for things: a table, a day, rain are all <b>it</b>. <b>he</b> is only for men, boys and male animals, and English rarely marks it in the noun (<i>actor</i>, <i>waiter</i> serve for everyone).",
+    deZh: "阳性名词用 <b>der</b>（第四格 <b>den</b>，第三格 <b>dem</b>，第二格 <b>des</b> + -s）；本网站用<span class=\"art art-der\">蓝色</span>标示。按<b>意思</b>判断：男人和雄性动物、星期、月份、季节、一天中的时段、天气和方位、酒类、汽车品牌，以及由动词词干直接构成的名词（<i>der Anfang</i>）。按<b>词尾</b>判断：表示人或工具的 -er、-ling、-ismus、-ig、-ich、-ant、-ent、-ist、-or、-eur。",
+    enZh: "英语里东西没有阳性：桌子、日子、雨都是 <b>it</b>。<b>he</b> 只用于男人、男孩和雄性动物，名词本身也很少区分性别（<i>actor</i>、<i>waiter</i> 男女通用）。",
+    tables: [
+      { caption: "When a noun is masculine", head: ["Rule","Examples","Exceptions"], speakCol: 1,
+        rows: [
+          ["male people and animals","der Mann, der Sohn, der Löwe","–"],
+          ["days, months, seasons","der Montag, der Mai, der Winter","das Frühjahr"],
+          ["times of day","der Morgen, der Mittag, der Abend","die Nacht"],
+          ["weather, points of the compass","der Regen, der Schnee, der Norden","das Wetter, das Gewitter"],
+          ["alcoholic drinks","der Wein, der Sekt, der Whisky","das Bier"],
+          ["car makes","der BMW, der Audi, der VW","–"],
+          ["noun from a bare verb stem","der Anfang, der Besuch, der Schlaf","das Spiel"],
+          ["-er (a person or tool that does something)","der Lehrer, der Fahrer, der Computer","die Butter, das Fenster, das Zimmer"],
+          ["-ling, -ismus","der Frühling, der Tourismus","–"],
+          ["-ig, -ich","der König, der Honig, der Teppich","–"],
+          ["-ant, -ent, -ist (people)","der Praktikant, der Student, der Polizist","das Talent"],
+          ["-or, -eur","der Motor, der Professor, der Friseur","das Labor"]
+        ],
+        zh: {"When a noun is masculine":"哪些名词是阳性","male people and animals":"男人和雄性动物","days, months, seasons":"星期、月份、季节","times of day":"一天中的时段","weather, points of the compass":"天气、方位","alcoholic drinks":"酒类","car makes":"汽车品牌","noun from a bare verb stem":"由动词词干构成的名词","-er (a person or tool that does something)":"-er（做某事的人或工具）","-ant, -ent, -ist (people)":"-ant、-ent、-ist（人）","Rule":"规律","Examples":"例词","Exceptions":"例外","Noun":"名词","English":"英语"}
+      },
+      { caption: "16 everyday masculine nouns", head: ["Noun","English"], speakCol: 0,
+        rows: [
+          ["der Tag","day"],
+          ["der Mann","man"],
+          ["der Vater","father"],
+          ["der Freund","friend"],
+          ["der Tisch","table"],
+          ["der Stuhl","chair"],
+          ["der Hund","dog"],
+          ["der Kaffee","coffee"],
+          ["der Tee","tea"],
+          ["der Zug","train"],
+          ["der Bus","bus"],
+          ["der Bahnhof","station"],
+          ["der Weg","way"],
+          ["der Kopf","head"],
+          ["der Fuß","foot"],
+          ["der Schlüssel","key"]
+        ],
+        zh: {"16 everyday masculine nouns":"16 个常用阳性名词","day":"天","man":"男人","father":"父亲","friend":"朋友","table":"桌子","chair":"椅子","dog":"狗","coffee":"咖啡","tea":"茶","train":"火车","bus":"公交车","station":"火车站","way":"路","head":"头","foot":"脚","key":"钥匙"}
+      }
+    ],
+    ex: [
+      ["Der Sommer war heiß, aber der Winter ist kalt.","The summer was hot, but the winter is cold.","Seasons are masculine.","夏天很热，但冬天很冷。","季节都是阳性。"],
+      ["Der Lehrer und der Student trinken einen Kaffee.","The teacher and the student are having a coffee.","-er, -ent and the drink: all <b>der</b> (<i>einen</i> because it is the object).","老师和学生在喝咖啡。","-er、-ent 和饮品都是 <b>der</b>（作宾语，所以用 <i>einen</i>）。"]
+    ],
+    trap: ["Das Montag ist frei.","Der Montag ist frei."] },
+
+  { sec: "nouns", de: "Femininum: die", en: "Feminine nouns", zh: "阴性名词：die", lvl: "different",
+    deRule: "Feminine nouns take <b>die</b> (Akk <b>die</b>, Dat and Gen <b>der</b>; the noun never adds -s); on this site they are <span class=\"art art-die\">red</span>. Clues by <b>meaning</b>: women and female animals, numbers used as nouns, most trees, flowers and fruits, many German rivers, names of ships, planes and motorbikes. Clues by <b>ending</b>: -ung, -heit, -keit, -schaft, -ion, -tät, -ie, -ik, -ur, -enz, -anz, -ei, -in for women, and about nine in ten nouns in <b>-e</b>.",
+    enRule: "<b>she</b> for women and female animals, and traditionally for ships and countries (<i>the Titanic and her crew</i>), like <i>die Titanic</i>. Female word forms are few and fading: <i>actress, waitress, lioness</i>.",
+    deZh: "阴性名词用 <b>die</b>（第四格 <b>die</b>，第三格和第二格 <b>der</b>；名词本身不加 -s）；本网站用<span class=\"art art-die\">红色</span>标示。按<b>意思</b>判断：女人和雌性动物、作名词用的数字、大多数树木、花和水果、很多德国河流、船只、飞机和摩托车的名字。按<b>词尾</b>判断：-ung、-heit、-keit、-schaft、-ion、-tät、-ie、-ik、-ur、-enz、-anz、-ei、表示女性的 -in，以及大约九成以 <b>-e</b> 结尾的名词。",
+    enZh: "<b>she</b> 用于女人和雌性动物，传统上也用于船只和国家（<i>the Titanic and her crew</i>），和 <i>die Titanic</i> 一样。专门的女性词形很少，而且越来越少用：<i>actress、waitress、lioness</i>。",
+    tables: [
+      { caption: "When a noun is feminine", head: ["Rule","Examples","Exceptions"], speakCol: 1,
+        rows: [
+          ["women and female animals","die Frau, die Tochter, die Kuh","das Mädchen, das Fräulein"],
+          ["numbers as nouns","die Eins, die Zehn, die Million","das Hundert, das Tausend"],
+          ["most trees, flowers, fruits","die Eiche, die Rose, die Banane","der Baum, der Apfel, der Pfirsich"],
+          ["many German rivers","die Donau, die Elbe, die Spree","der Rhein, der Main, der Neckar"],
+          ["names of ships, planes, motorbikes","die Titanic, die Boeing, die Harley","–"],
+          ["-ung","die Wohnung, die Zeitung, die Übung","–"],
+          ["-heit, -keit, -schaft","die Freiheit, die Möglichkeit, die Freundschaft","–"],
+          ["-ion, -tät","die Information, die Nation, die Universität","der Spion"],
+          ["-ie, -ik, -ur","die Familie, die Musik, die Kultur","das Genie, das Abitur"],
+          ["-enz, -anz, -ei","die Konferenz, die Distanz, die Bäckerei","das Ei, der Papagei"],
+          ["-in (a woman)","die Lehrerin, die Ärztin, die Freundin","das Benzin, der Termin (not this -in)"],
+          ["-e (about 90 %)","die Lampe, die Straße, die Woche","der Junge, der Name, der Käse, das Ende, das Auge"],
+          ["-t made from a verb","die Fahrt, die Ankunft, die Sicht","–"]
+        ],
+        zh: {"When a noun is feminine":"哪些名词是阴性","women and female animals":"女人和雌性动物","numbers as nouns":"作名词用的数字","most trees, flowers, fruits":"大多数树木、花和水果","many German rivers":"很多德国河流","names of ships, planes, motorbikes":"船只、飞机、摩托车的名字","-in (a woman)":"-in（女性）","-e (about 90 %)":"-e（约 90%）","-t made from a verb":"由动词构成的 -t 名词","das Benzin, der Termin (not this -in)":"das Benzin、der Termin（不是表示女性的 -in）","Rule":"规律","Examples":"例词","Exceptions":"例外","Noun":"名词","English":"英语"}
+      },
+      { caption: "16 everyday feminine nouns", head: ["Noun","English"], speakCol: 0,
+        rows: [
+          ["die Frau","woman"],
+          ["die Mutter","mother"],
+          ["die Stadt","town, city"],
+          ["die Straße","street"],
+          ["die Wohnung","flat"],
+          ["die Arbeit","work"],
+          ["die Schule","school"],
+          ["die Zeit","time"],
+          ["die Woche","week"],
+          ["die Uhr","clock, watch"],
+          ["die Nacht","night"],
+          ["die Familie","family"],
+          ["die Sprache","language"],
+          ["die Frage","question"],
+          ["die Tür","door"],
+          ["die Hand","hand"]
+        ],
+        zh: {"16 everyday feminine nouns":"16 个常用阴性名词","woman":"女人","mother":"母亲","town, city":"城市","street":"街道","flat":"公寓","work":"工作","school":"学校","time":"时间","week":"星期","clock, watch":"钟、手表","night":"夜晚","family":"家庭","language":"语言","question":"问题","door":"门","hand":"手"}
+      }
+    ],
+    ex: [
+      ["Die Zeitung liegt neben der Lampe.","The newspaper is next to the lamp.","-ung and -e: both <b>die</b> (<i>der Lampe</i> is the Dativ).","报纸在台灯旁边。","-ung 和 -e 结尾：都是 <b>die</b>（<i>der Lampe</i> 是第三格）。"],
+      ["Die Polizei sucht die Lehrerin.","The police are looking for the teacher.","<i>die Polizei</i> is singular in German: <i>sucht</i>.","警察在找那位女老师。","<i>die Polizei</i> 在德语里是单数：<i>sucht</i>。"]
+    ],
+    trap: ["Der Information ist wichtig.","Die Information ist wichtig."] },
+
+  { sec: "nouns", de: "Neutrum: das", en: "Neuter nouns", zh: "中性名词：das", lvl: "different",
+    deRule: "Neuter nouns take <b>das</b> (Akk <b>das</b>, Dat <b>dem</b>, Gen <b>des</b> + -s); on this site they are <span class=\"art art-das\">green</span>. Clues by <b>meaning</b>: young people and animals, little things (-chen, -lein, even a girl), verbs and colours used as nouns, metals, most countries and towns, letters, hotels, cafés and cinemas, fractions. Clues by <b>ending</b>: -chen, -lein, -um, -ment, -tum, -nis, -ma, -o, and Ge- for groups of things.",
+    enRule: "<b>it</b> is the normal pronoun for every thing. Like German, English sometimes says <i>it</i> for a baby or a small animal (<i>The baby is hungry, it's crying</i>), just as <i>das Baby</i>.",
+    deZh: "中性名词用 <b>das</b>（第四格 <b>das</b>，第三格 <b>dem</b>，第二格 <b>des</b> + -s）；本网站用<span class=\"art art-das\">绿色</span>标示。按<b>意思</b>判断：幼小的人和动物、小东西（-chen、-lein，女孩也是）、作名词用的动词和颜色、金属、大多数国家和城市、字母、酒店、咖啡馆和电影院、分数。按<b>词尾</b>判断：-chen、-lein、-um、-ment、-tum、-nis、-ma、-o，以及表示集合的 Ge-。",
+    enZh: "<b>it</b> 是所有东西通用的代词。和德语一样，英语有时也用 <i>it</i> 指婴儿或小动物（<i>The baby is hungry, it's crying</i>），正如 <i>das Baby</i>。",
+    tables: [
+      { caption: "When a noun is neuter", head: ["Rule","Examples","Exceptions"], speakCol: 1,
+        rows: [
+          ["young people and animals","das Kind, das Baby, das Kalb","–"],
+          ["-chen, -lein (small), even for people","das Mädchen, das Brötchen, das Fräulein","–"],
+          ["verbs used as nouns","das Essen, das Leben, das Schwimmen","–"],
+          ["colours and languages as nouns","das Rot, das Blau, das Deutsch","–"],
+          ["metals","das Gold, das Silber, das Eisen","der Stahl, die Bronze"],
+          ["most countries and towns","das schöne Berlin, das alte Rom","die Schweiz, die Türkei, die USA, der Iran"],
+          ["letters of the alphabet","das A, das B, das Z","–"],
+          ["hotels, cafés, cinemas","das Hotel, das Café, das Kino","die Bar, die Kneipe"],
+          ["fractions","das Viertel, das Drittel","die Hälfte"],
+          ["-um","das Zentrum, das Museum, das Datum","–"],
+          ["-ment","das Instrument, das Dokument, das Medikament","der Moment, der Zement"],
+          ["-tum","das Eigentum, das Christentum","der Reichtum, der Irrtum"],
+          ["-nis","das Ergebnis, das Zeugnis, das Geheimnis","die Erlaubnis, die Kenntnis"],
+          ["-ma, -o","das Thema, das Klima, das Auto, das Radio","die Firma, die Oma"],
+          ["Ge- (a group of things)","das Gemüse, das Gebäude, das Gebirge","der Geschmack, die Geschichte"]
+        ],
+        zh: {"When a noun is neuter":"哪些名词是中性","young people and animals":"幼小的人和动物","-chen, -lein (small), even for people":"-chen、-lein（小），指人也是中性","verbs used as nouns":"作名词用的动词","colours and languages as nouns":"作名词用的颜色和语言","metals":"金属","most countries and towns":"大多数国家和城市","letters of the alphabet":"字母","hotels, cafés, cinemas":"酒店、咖啡馆、电影院","fractions":"分数","Ge- (a group of things)":"Ge-（一类东西的集合）","Rule":"规律","Examples":"例词","Exceptions":"例外","Noun":"名词","English":"英语"}
+      },
+      { caption: "16 everyday neuter nouns", head: ["Noun","English"], speakCol: 0,
+        rows: [
+          ["das Kind","child"],
+          ["das Haus","house"],
+          ["das Zimmer","room"],
+          ["das Land","country"],
+          ["das Jahr","year"],
+          ["das Wasser","water"],
+          ["das Brot","bread"],
+          ["das Bier","beer"],
+          ["das Auto","car"],
+          ["das Buch","book"],
+          ["das Wort","word"],
+          ["das Problem","problem"],
+          ["das Handy","mobile phone"],
+          ["das Wetter","weather"],
+          ["das Bett","bed"],
+          ["das Fenster","window"]
+        ],
+        zh: {"16 everyday neuter nouns":"16 个常用中性名词","child":"孩子","house":"房子","room":"房间","country":"国家","year":"年","water":"水","bread":"面包","beer":"啤酒","car":"汽车","book":"书","word":"词","problem":"问题","mobile phone":"手机","weather":"天气","bed":"床","window":"窗户"}
+      }
+    ],
+    ex: [
+      ["Das Mädchen trinkt ein Glas Wasser.","The girl is drinking a glass of water.","-chen makes it <b>das</b>, even for a girl. The pronoun is <i>es</i> (in speech often <i>sie</i>).","那个女孩在喝一杯水。","-chen 让它成为 <b>das</b>，即使指女孩。代词用 <i>es</i>（口语里常用 <i>sie</i>）。"],
+      ["Das Wetter ist schön und das Essen ist gut.","The weather is nice and the food is good.","<i>das Essen</i>: a verb used as a noun.","天气很好，饭菜也很好吃。","<i>das Essen</i>：动词变成的名词。"]
+    ],
+    trap: ["Die Mädchen ist nett.","Das Mädchen ist nett."] },
+
+  { sec: "nouns", de: "Ein Wort, zwei Artikel", en: "Same word, different gender", zh: "同一个词，不同词性", lvl: "different",
+    deRule: "Some nouns exist with two genders and two meanings: only the article tells them apart. <i>der See</i> is a lake, <i>die See</i> the sea. One more reason to learn every noun with its article.",
+    enRule: "English has words with two meanings too (<i>bat</i>, <i>bank</i>), but only the context tells them apart.",
+    deZh: "有些名词有两种词性和两种意思，只能靠冠词来区分。<i>der See</i> 是湖，<i>die See</i> 是海。这也是每个名词都要连同冠词一起记的又一个理由。",
+    enZh: "英语也有一词多义的词（<i>bat</i>、<i>bank</i>），但只能靠上下文区分。",
+    table: { caption: "One word, two genders", head: ["Word","Meaning","Word","Meaning"], speakCol: [0,2],
+      rows: [
+        ["der See","lake","die See","sea"],
+        ["der Leiter","leader, head","die Leiter","ladder"],
+        ["die Steuer","tax","das Steuer","steering wheel"],
+        ["der Kiefer","jaw","die Kiefer","pine tree"],
+        ["das Schild","sign","der Schild","shield"],
+        ["der Band","volume (book)","die Band","band (music)"],
+        ["der Golf","gulf","das Golf","golf"],
+        ["der Tau","dew","das Tau","rope"]
+      ],
+      zh: {"One word, two genders":"同一个词，两种词性","Word":"词","Meaning":"意思","lake":"湖","sea":"海","leader, head":"领导、负责人","ladder":"梯子","tax":"税","steering wheel":"方向盘","jaw":"颌骨","pine tree":"松树","sign":"牌子、标志","shield":"盾牌","volume (book)":"（书的）卷、册","band (music)":"乐队","gulf":"海湾","golf":"高尔夫球","dew":"露水","rope":"缆绳"}
+    },
+    ex: [
+      ["Im Sommer fahren wir an den See, nicht an die See.","In summer we go to the lake, not to the sea.","<i>den See</i> (der See, lake) vs. <i>die See</i> (the sea).","夏天我们去湖边，不去海边。","<i>den See</i>（der See，湖）和 <i>die See</i>（海）。"],
+      ["Der Leiter steht auf der Leiter.","The manager is standing on the ladder.",null,"负责人站在梯子上。"]
+    ] },
 
   { sec: "nouns", de: "Plural", en: "Plural", lvl: "different",
     deRule: "Several plural endings: <b>-e</b> (Tage), <b>-er</b> (Kinder), <b>-n/-en</b> (Frauen), <b>-s</b> (Autos), or none (Zimmer), often with an umlaut (Mann → Männer). The plural article is always <b>die</b>.",
