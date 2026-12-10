@@ -592,27 +592,75 @@ function tokenize(sentence) {
   return tokens;
 }
 
-// word-by-word meanings of a dictionary sentence: [[word, en, zh], …] from gloss.js
+// word-by-word meanings of a sentence, one entry per whitespace token: [word, en, zh], or null for
+// punctuation and for words gloss.js doesn't know. Context fixes come from GLOSS_FIX.
 function glossSentence(de) {
   if (typeof GLOSS === "undefined") return null;
   const fix = (typeof GLOSS_FIX !== "undefined" && GLOSS_FIX[de]) || {};
   const seen = {};
-  const words = de.split(/\s+/).map(t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean);
+  const words = de.trim().split(/\s+/).map(t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""));
+  const real = words.map((w, i) => (/\p{L}/u.test(w) ? i : -1)).filter(i => i >= 0);
   return words.map((w, i) => {
+    if (!/\p{L}/u.test(w)) return null;
     const k = w.toLowerCase();
     seen[k] = (seen[k] || 0) + 1;
-    let g = fix[seen[k] > 1 ? k + "#" + seen[k] : k] || GLOSS[k];
-    // "das" before a noun is the article; anywhere else it means "that"
-    if (k === "das" && !fix[k] && !/^\p{Lu}/u.test(words[i + 1] || "")) g = "that|那、这";
+    const fk = seen[k] > 1 ? k + "#" + seen[k] : k;
+    const first = i === real[0];
+    let g = fix[fk];
+    if (!g) {
+      // a capital inside the sentence can make it another word: Sie (you), Essen (food), Morgen (morning)
+      g = (!first && w !== k && GLOSS[w]) || GLOSS[k];
+      // "das" before a noun is the article; anywhere else it means "that"
+      const next = words.slice(i + 1).find(x => /\p{L}/u.test(x)) || "";
+      if (k === "das" && !/^\p{Lu}/u.test(next)) g = "that|那、这";
+    }
     if (!g) return null;
     const [en, zh] = g.split("|");
     return [w, en, zh];
   });
 }
 
-function renderGloss(de) {
+// the little card that shows a tapped word's meaning
+let wordPop = null;
+function hideWordInfo() {
+  if (wordPop) { wordPop.remove(); wordPop = null; }
+}
+function showWordInfo(anchor, de, index) {
+  hideWordInfo();
   const g = glossSentence(de);
-  if (!g || g.some(x => !x)) return null;
+  const m = g && g[index];
+  if (!m) return;
+  const pop = document.createElement("div");
+  pop.className = "wpop";
+  pop.setAttribute("role", "status");
+  const w = document.createElement("b");
+  w.lang = "de";
+  w.textContent = m[0];
+  const en = document.createElement("span");
+  en.className = "wpop-en";
+  en.textContent = m[1];
+  pop.append(w, en);
+  pop.appendChild(zhx("span", "", "wpop-zh")).textContent = m[2];
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+  const above = r.top - ph - 8 > 0;
+  pop.style.left = left + window.scrollX + "px";
+  pop.style.top = (above ? r.top - ph - 8 : r.bottom + 8) + window.scrollY + "px";
+  pop.classList.toggle("below", !above);
+  wordPop = pop;
+}
+document.addEventListener("click", e => { if (wordPop && !e.target.closest(".w, .wpop")) hideWordInfo(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideWordInfo(); });
+window.addEventListener("resize", hideWordInfo);
+window.addEventListener("hashchange", hideWordInfo);
+
+function renderGloss(de) {
+  const all = glossSentence(de);
+  if (!all) return null;
+  const words = de.trim().split(/\s+/);
+  const g = all.filter((x, i) => x || /\p{L}/u.test(words[i]));
+  if (g.some(x => !x)) return null;
   const box = document.createElement("div");
   box.className = "gloss";
   box.setAttribute("aria-label", "Word by word");
@@ -651,7 +699,7 @@ function renderExample(ex) {
   de.className = "de";
   de.lang = "de";
   const tokens = tokenize(ex.de);
-  const spans = tokens.map(t => {
+  const spans = tokens.map((t, ti) => {
     const s = document.createElement("span");
     s.className = "w";
     s.textContent = t.raw;
@@ -661,6 +709,7 @@ function renderExample(ex) {
       clearSpeaking();
       s.classList.add("speaking");
       speak(cleanWord(t.raw), null, () => s.classList.remove("speaking"));
+      showWordInfo(s, ex.de, ti);
     });
     return s;
   });

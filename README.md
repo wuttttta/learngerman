@@ -13,7 +13,7 @@ An interactive, zero-dependency German learning site.
 3. **Die vier Fälle** — the four cases and the definite-article table.
 4. **Wortbildung** — compound words: the last piece is the head, linking letters (Fugenlaute), and a ladder from 2-piece words up to the 63-letter *Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz*.
 
-5. **Wörterbuch** — a searchable dictionary of ~250 everyday words (gender + plural, verb forms, comparatives) with example sentences. Every word shows its standard-German pronunciation in IPA (`ipa.js`, Duden/Wiktionary conventions), with a fold-out key to the symbols in English and Chinese. Under each example sentence every word is glossed in English and Chinese (`gloss.js`: one meaning per word form, plus per-sentence fixes where the context changes it). Data in `dictionary.js`.
+5. **Wörterbuch** — a searchable dictionary of ~250 everyday words (gender + plural, verb forms, comparatives) with example sentences. Every word shows its standard-German pronunciation in IPA (`ipa.js`, Duden/Wiktionary conventions), with a fold-out key to the symbols in English and Chinese. Under each example sentence every word is glossed in English and Chinese. Data in `dictionary.js`.
 
 6. **Ähnliche Wörter** — German words you already know from English: spelled the same, -e/-en off, regular endings (-ität → -ity…), English spelling (k/z → c, sch → sh), plus false friends. The full list comes from [varie.lol/simile](https://varie.lol/simile/#ende), precomputed into `similar.js` by `tools/build_similar.mjs` (re-run it if simile's lists or rules change).
 
@@ -36,3 +36,5 @@ python3 -m http.server 8000
 The German voice comes from the device/browser. Desktop Chrome and Android ship German voices;
 on some systems you may need to install a German (Deutsch) voice for best quality. If none is
 found the page shows a hint and still attempts playback.
+
+**Word meanings everywhere.** Tapping any word in any example sentence on the site (lessons, dictionary, the 90 everyday sentences, grammar) speaks it and pops up its meaning in English and Chinese. The meanings are in `gloss.js`: `GLOSS` has one meaning per word form for all ~780 forms in the site's ~660 sentences (a capitalized key such as `Sie`, `Essen` or `Morgen` is used when the word is capitalized inside a sentence), and `GLOSS_FIX` corrects the words whose meaning differs in a given sentence (an in `Ruf mich an`, zu in `zu teuer`). If you add example sentences, give any new word forms a meaning there.

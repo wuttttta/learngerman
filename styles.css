@@ -370,3 +370,11 @@ body.no-zh .zh,body.no-zh .zhx{display:none !important}
 .gl b{font-size:.92rem;font-weight:600}
 .gl-en{font-size:.74rem;color:var(--muted);line-height:1.25}
 .gl-zh{font-size:.74rem;color:var(--muted);line-height:1.25}
+
+/* meaning of a tapped word */
+.wpop{position:absolute;z-index:60;display:flex;flex-direction:column;gap:2px;max-width:min(280px,calc(100vw - 16px));
+  padding:8px 12px 9px;background:var(--ink);color:var(--bg);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);
+  font-size:.9rem;line-height:1.35;pointer-events:none;animation:wpop .12s ease-out}
+.wpop b{font-size:1rem}
+.wpop-en,.wpop-zh{opacity:.85}
+@keyframes wpop{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
