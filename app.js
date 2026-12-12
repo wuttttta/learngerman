@@ -496,6 +496,15 @@ const LESSONS = [
     nav: "⑧ Grammar vs English",
     intro: "The whole of German grammar, from A1 to C1, mapped onto the English you already know: 96 topics in 9 sections (nouns and their genders, pronouns, tenses, verbs, adjectives, prepositions, word order, linking sentences, numbers and particles). Each topic puts the German rule next to the English one and says whether they're the same, similar or different. Below each are example pairs to tap and hear, the typical mistake English speakers make, and a link to the full lesson where there is one.",
     blocks: [ { type: "grammar" } ]
+  },
+
+  /* ========================== SENTENCE PATTERNS ========================== */
+  {
+    id: "satzmuster",
+    title: "Satzmuster",
+    nav: "⑨ Sentence patterns",
+    intro: "54 sentence patterns every beginner needs for everyday talk, in 11 groups. Each one is a formula: the coloured boxes are the parts of the sentence (subject, verb, object, time, place…) and German words show the forms to put in. Below each are examples to tap and hear; tap any word to see its meaning. All the formulas are listed at the top.",
+    blocks: [ { type: "patterns" } ]
   }
 ];
 
@@ -598,7 +607,8 @@ function glossSentence(de) {
   if (typeof GLOSS === "undefined") return null;
   const fix = (typeof GLOSS_FIX !== "undefined" && GLOSS_FIX[de]) || {};
   const seen = {};
-  const words = de.trim().split(/\s+/).map(t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""));
+  const raws = de.trim().split(/\s+/);
+  const words = raws.map(t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""));
   const real = words.map((w, i) => (/\p{L}/u.test(w) ? i : -1)).filter(i => i >= 0);
   return words.map((w, i) => {
     if (!/\p{L}/u.test(w)) return null;
@@ -612,7 +622,7 @@ function glossSentence(de) {
       g = (!first && w !== k && GLOSS[w]) || GLOSS[k];
       // "das" before a noun is the article; anywhere else it means "that"
       const next = words.slice(i + 1).find(x => /\p{L}/u.test(x)) || "";
-      if (k === "das" && !/^\p{Lu}/u.test(next)) g = "that|那、这";
+      if (k === "das" && (!/^\p{Lu}/u.test(next) || /[.!?,;:]$/.test(raws[i]))) g = "that|那、这";
     }
     if (!g) return null;
     const [en, zh] = g.split("|");
@@ -2119,6 +2129,162 @@ function renderGrammar() {
   return root;
 }
 
+/* ------------------------------------------------------------------ *
+ *  SENTENCE PATTERNS (data in patterns.js)
+ * ------------------------------------------------------------------ */
+function patSlotLabel(slot) {
+  const [kind, text, label] = slot;
+  const [zh, en] = label ? label.split("|") : PATTERN_SLOTS[kind];
+  return { kind, text: text || "", zh: zh || "", en: en || "" };
+}
+
+// a formula as a row of coloured boxes joined by +
+function renderFormula(f) {
+  const row = document.createElement("div");
+  row.className = "pat-f";
+  f.forEach((slot, i) => {
+    const s = patSlotLabel(slot);
+    if (s.kind === "X" && /^[?!,.]$/.test(s.text)) {   // punctuation: no box
+      const p = document.createElement("span");
+      p.className = "pat-punct";
+      p.textContent = s.text;
+      row.appendChild(p);
+      return;
+    }
+    if (i > 0 && !(f[i - 1][0] === "X" && /^[,]$/.test(f[i - 1][1] || ""))) {
+      const plus = document.createElement("span");
+      plus.className = "pat-plus";
+      plus.textContent = "+";
+      row.appendChild(plus);
+    }
+    const box = document.createElement("span");
+    box.className = "pat-slot pat-" + s.kind;
+    const main = document.createElement("span");
+    main.className = "pat-main";
+    if (s.text) { main.lang = "de"; main.textContent = s.text; }
+    else { main.classList.add("pat-role"); main.textContent = s.en; }
+    box.appendChild(main);
+    if (s.text && s.en) {
+      const en = document.createElement("span");
+      en.className = "pat-lbl";
+      en.textContent = s.en;
+      box.appendChild(en);
+    }
+    if (s.zh) box.appendChild(zhx("span", "", "pat-lbl pat-lbl-zh")).textContent = s.zh;
+    row.appendChild(box);
+  });
+  return row;
+}
+
+// the formula as one line of text, in English and in Chinese
+function formulaText(f, lang) {
+  return f.map(slot => {
+    const s = patSlotLabel(slot);
+    return s.text || (lang === "zh" ? s.zh : s.en);
+  }).filter(Boolean).join(" + ").replace(/ \+ ([?!,])/g, "$1").replace(/, \+ /g, ", ");
+}
+
+function renderPatterns() {
+  const root = document.createElement("div");
+  root.className = "pat";
+  if (typeof PATTERNS === "undefined") { root.textContent = "Sentence patterns failed to load."; return root; }
+
+  // all formulas at a glance
+  const all = document.createElement("details");
+  all.className = "block pat-all";
+  all.open = true;
+  const sum = document.createElement("summary");
+  sum.textContent = "All " + PATTERNS.length + " formulas at a glance";
+  sum.appendChild(zhx("span", "", "zh-inline")).textContent = "全部公式速查";
+  all.appendChild(sum);
+  const cards = [];
+  PATTERN_GROUPS.forEach(([gid, , gen, gzh]) => {
+    const h = document.createElement("h4");
+    h.textContent = gen;
+    h.appendChild(zhx("span", "", "zh-inline")).textContent = gzh;
+    all.appendChild(h);
+    const ol = document.createElement("ol");
+    ol.className = "pat-list";
+    PATTERNS.forEach((p, i) => {
+      if (p.g !== gid) return;
+      const li = document.createElement("li");
+      li.value = i + 1;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pat-jump";
+      const ft = document.createElement("span");
+      ft.className = "pat-ftext";
+      ft.textContent = formulaText(p.f, "en");
+      b.appendChild(ft);
+      b.appendChild(zhx("span", "", "pat-ftext-zh")).textContent = formulaText(p.f, "zh");
+      const e = document.createElement("span");
+      e.className = "pat-ex1";
+      e.lang = "de";
+      e.textContent = p.ex[0][0];
+      b.appendChild(e);
+      b.addEventListener("click", () => cards[i].scrollIntoView({ behavior: "smooth", block: "start" }));
+      li.appendChild(b);
+      ol.appendChild(li);
+    });
+    all.appendChild(ol);
+  });
+  root.appendChild(all);
+
+  // jump bar to the groups
+  const nav = document.createElement("nav");
+  nav.className = "abc-nav";
+  nav.setAttribute("aria-label", "Groups of patterns");
+  const secs = {};
+  PATTERN_GROUPS.forEach(([gid, , gen, gzh]) => {
+    const j = document.createElement("button");
+    j.type = "button";
+    j.className = "chip";
+    j.textContent = gen;
+    j.appendChild(zhx("span", "", "abc-chip-zh")).textContent = " " + gzh;
+    j.addEventListener("click", () => secs[gid].scrollIntoView({ behavior: "smooth", block: "start" }));
+    nav.appendChild(j);
+  });
+  root.appendChild(nav);
+
+  PATTERN_GROUPS.forEach(([gid, gde, gen, gzh]) => {
+    const sec = document.createElement("section");
+    sec.className = "pat-sec";
+    const h = document.createElement("h3");
+    h.className = "phr-title";
+    const a = document.createElement("span"); a.textContent = gde;
+    const b = document.createElement("small"); b.textContent = gen;
+    h.append(a, b);
+    const zt = zhTitleText(gzh); if (zt) h.appendChild(zt);
+    sec.appendChild(h);
+    secs[gid] = sec;
+    root.appendChild(sec);
+  });
+
+  PATTERNS.forEach((p, i) => {
+    const card = document.createElement("article");
+    card.className = "block pat-card";
+    const h = document.createElement("h3");
+    const num = document.createElement("span"); num.className = "num"; num.textContent = String(i + 1);
+    h.append(num, document.createTextNode(p.t));
+    h.appendChild(zhx("small", "", "zh-inline")).textContent = p.tz;
+    card.appendChild(h);
+    card.appendChild(renderFormula(p.f));
+    const n = document.createElement("div");
+    n.className = "pat-note";
+    n.innerHTML = p.n;
+    n.appendChild(zhx("div", p.nz, "zh-body"));
+    card.appendChild(n);
+    if (p.table) {
+      if (p.table.zh && HAS_ZH) Object.assign(ZH.cells, p.table.zh);
+      card.appendChild(renderTable(p.table));
+    }
+    p.ex.forEach(([de, en, zh]) => card.appendChild(renderExample({ de, en, zh })));
+    cards[i] = card;
+    secs[p.g].appendChild(card);
+  });
+  return root;
+}
+
 function renderLesson(lesson) {
   if (activeStop) activeStop();
   app.innerHTML = "";
@@ -2165,6 +2331,8 @@ function renderLesson(lesson) {
       sec.appendChild(renderPhrases());
     } else if (b.type === "alphabet") {
       sec.appendChild(renderAlphabet());
+    } else if (b.type === "patterns") {
+      sec.appendChild(renderPatterns());
     } else if (b.type === "similar") {
       (card || sec).appendChild(renderSimilar());
     }
