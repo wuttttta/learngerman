@@ -402,3 +402,17 @@ body.no-zh .zh,body.no-zh .zhx{display:none !important}
 .pat-ftext-zh{font-size:.82rem;color:var(--muted)}
 .pat-ex1{font-size:.85rem;color:var(--muted);font-style:italic}
 .pat-sec{scroll-margin-top:10px}.pat-card{scroll-margin-top:10px}
+
+/* flashcards (⑦ and ⑩) */
+.phr-deck{margin-top:12px;border:2px solid var(--accent)}
+.deck-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.85rem;font-weight:600}
+.deck-close{padding:2px 10px}
+.deck-q{text-align:center;padding:14px 6px 6px}
+.deck-zh{font-size:1.45rem;font-weight:600;line-height:1.4}
+.deck-en{font-size:1.05rem;margin-top:4px}
+.deck-hint{color:var(--muted);font-size:.8rem;margin-top:10px}
+.deck-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.deck-show,.deck-ok{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.deck-done{text-align:center;font-size:1.15rem;font-weight:600;margin:16px 0}
+.phr-deck + .phr-cols,.phr-deck .ex{margin-top:12px}
+.phr-deck .deck-done + .pill{display:block;margin:0 auto 6px}

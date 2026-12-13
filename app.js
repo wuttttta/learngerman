@@ -505,6 +505,15 @@ const LESSONS = [
     nav: "⑨ Sentence patterns",
     intro: "54 sentence patterns every beginner needs for everyday talk, in 11 groups. Each one is a formula: the coloured boxes are the parts of the sentence (subject, verb, object, time, place…) and German words show the forms to put in. Below each are examples to tap and hear; tap any word to see its meaning. All the formulas are listed at the top.",
     blocks: [ { type: "patterns" } ]
+  },
+
+  /* ========================== EVERYDAY PHRASES ========================== */
+  {
+    id: "alltag",
+    title: "Alltag: kurze Sätze",
+    nav: "⑩ Everyday phrases",
+    intro: "214 short sentences and phrases for everyday life, in 15 situations, each with English and Chinese. Press ▶ to hear one, tap any word to hear it and see its meaning. To practise: choose Hide German, say each sentence yourself from the translation, then tap to check; press 🎧 Listen & repeat to say them after the voice; or press 🃏 Flashcards for random cards.",
+    blocks: [ { type: "alltag" } ]
   }
 ];
 
@@ -1242,12 +1251,17 @@ function soundTips(sentence) {
   return tips;
 }
 
-function renderPhrases() {
+// ⑦ Common sentences (SENTENCES: items [de, en, note], Chinese from zh.js, sound tips)
+// and ⑩ Everyday phrases (opts.groups: items [de, en, zh], group titles with zh)
+function renderPhrases(opts = {}) {
   const root = document.createElement("div");
   root.className = "phr sbs";
-  if (typeof SENTENCES === "undefined") { root.textContent = "Sentences failed to load."; return root; }
+  const own = "groups" in opts;
+  const data = own ? opts.groups : (typeof SENTENCES !== "undefined" ? SENTENCES : null);
+  if (!data) { root.textContent = "Sentences failed to load."; return root; }
 
   // how to read German: the sound key (same rules as the chips under each sentence)
+  if (!own) {
   const key = document.createElement("details");
   key.className = "block phr-key";
   const sum = document.createElement("summary");
@@ -1266,6 +1280,7 @@ function renderPhrases() {
     rows: SOUND_RULES.map(r => ["<b>" + r.label + "</b>", r.sounds, r.examples])
   }));
   root.appendChild(key);
+  }
 
   // toolbar: category filter, show/hide mode, practice
   const bar = document.createElement("div");
@@ -1274,16 +1289,18 @@ function renderPhrases() {
   chips.className = "chips";
   chips.setAttribute("role", "group");
   chips.setAttribute("aria-label", "Topic");
-  const cats = [["all", "All"]].concat(SENTENCES.map(g => [g.id, g.en]));
+  const cats = [["all", "All", "全部"]].concat(data.map(g => [g.id, g.en, own ? g.zh : ""]));
   let cat = "all";
-  const chipEls = cats.map(([id, label]) => {
+  const chipEls = cats.map(([id, label, zh]) => {
     const c = document.createElement("button");
     c.type = "button";
     c.className = "chip" + (id === cat ? " active" : "");
     c.setAttribute("aria-pressed", String(id === cat));
     c.textContent = label;
+    if (own && zh) c.appendChild(zhx("span", "", "abc-chip-zh")).textContent = " " + zh;
     c.addEventListener("click", () => {
       if (running) stop();
+      closeDeck();
       cat = id;
       chipEls.forEach(x => { x.classList.toggle("active", x === c); x.setAttribute("aria-pressed", String(x === c)); });
       groups.forEach(g => { g.el.hidden = !(cat === "all" || g.id === cat); });
@@ -1319,12 +1336,21 @@ function renderPhrases() {
   practice.className = "pill phr-practice";
   practice.textContent = "🎧 Listen & repeat";
   practice.setAttribute("aria-pressed", "false");
+  const cardsBtn = document.createElement("button");
+  cardsBtn.type = "button";
+  cardsBtn.className = "pill phr-practice";
+  cardsBtn.textContent = "🃏 Flashcards";
+  cardsBtn.setAttribute("aria-pressed", "false");
   const status = document.createElement("span");
   status.className = "phr-status";
   status.setAttribute("aria-live", "polite");
-  row.append(seg, practice, status);
+  row.append(seg, practice, cardsBtn, status);
   bar.appendChild(row);
   root.appendChild(bar);
+  const deck = document.createElement("div");
+  deck.className = "block phr-deck";
+  deck.hidden = true;
+  root.appendChild(deck);
 
   const cols = document.createElement("div");
   cols.className = "phr-cols";
@@ -1333,7 +1359,7 @@ function renderPhrases() {
 
   // sentence groups
   const groups = [];
-  SENTENCES.forEach(g => {
+  data.forEach(g => {
     const el = document.createElement("section");
     el.className = "phr-group";
     const h = document.createElement("h3");
@@ -1342,12 +1368,13 @@ function renderPhrases() {
     const deT = document.createElement("span"); deT.textContent = g.de;
     const enT = document.createElement("small"); enT.textContent = g.en;
     h.append(deT, enT);
-    const zt = zhTitle(g.de); if (zt) h.appendChild(zt);
+    const zt = own ? zhTitleText(g.zh) : zhTitle(g.de); if (zt) h.appendChild(zt);
     el.appendChild(h);
-    const cards = g.items.map(([de, en, note]) => {
-      const ex = renderExample({ de, en, note, zh: zhSentence(de) });
-      ex.dataset.de = de;
-      const tips = soundTips(de);
+    const items = g.items.map(([de, en, x]) => own ? { de, en, zh: x } : { de, en, note: x, zh: zhSentence(de) });
+    const cards = items.map(it => {
+      const ex = renderExample(it);
+      ex.dataset.de = it.de;
+      const tips = own ? [] : soundTips(it.de);
       if (tips.length) {
         const t = document.createElement("div");
         t.className = "phr-tips";
@@ -1367,8 +1394,81 @@ function renderPhrases() {
       return ex;
     });
     root.appendChild(el);
-    groups.push({ id: g.id, el, cards });
+    groups.push({ id: g.id, el, cards, items });
   });
+
+  // Flashcards: a random card from the topics shown; say the German yourself, then reveal and hear it
+  let pile = [], done = 0, total = 0;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function closeDeck() {
+    deck.hidden = true;
+    deck.replaceChildren();
+    cardsBtn.setAttribute("aria-pressed", "false");
+    cardsBtn.textContent = "🃏 Flashcards";
+  }
+  function button(label, cls, fn) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill " + cls;
+    b.textContent = label;
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function showCard() {
+    deck.replaceChildren();
+    const head = document.createElement("div");
+    head.className = "deck-head";
+    const count = document.createElement("span");
+    count.textContent = "✓ " + done + " / " + total;
+    head.append(count, button("✕", "deck-close", closeDeck));
+    head.lastChild.setAttribute("aria-label", "Close flashcards");
+    deck.appendChild(head);
+    if (!pile.length) {
+      const fin = document.createElement("p");
+      fin.className = "deck-done";
+      fin.textContent = "Fertig! You know all " + total + " 🎉";
+      fin.appendChild(zhx("span", "", "zh-inline")).textContent = "全部完成！";
+      deck.append(fin, button("↻ Start again", "", openDeck));
+      return;
+    }
+    const it = pile[0];
+    const q = document.createElement("div");
+    q.className = "deck-q";
+    const zh = zhx("div", "", "deck-zh");
+    zh.textContent = it.zh || "";
+    const en = document.createElement("div");
+    en.className = "deck-en";
+    en.textContent = it.en;
+    const hint = document.createElement("div");
+    hint.className = "deck-hint";
+    hint.textContent = "Say it in German, then check.";
+    hint.appendChild(zhx("span", "", "zh-inline")).textContent = "先用德语说出来，再看答案。";
+    q.append(zh, en, hint);
+    deck.appendChild(q);
+    const acts = document.createElement("div");
+    acts.className = "deck-acts";
+    const show = button("👀 Show German", "deck-show", () => {
+      acts.replaceChildren(
+        button("↻ Again later", "", () => { pile.push(pile.shift()); showCard(); }),
+        button("✓ I knew it", "deck-ok", () => { pile.shift(); done++; showCard(); }));
+      q.after(renderExample(it));
+      speak(it.de);
+    });
+    acts.appendChild(show);
+    deck.appendChild(acts);
+    show.focus({ preventScroll: true });
+  }
+  function openDeck() {
+    if (running) stop();
+    pile = shuffle(groups.filter(g => !g.el.hidden).flatMap(g => g.items));
+    done = 0; total = pile.length;
+    deck.hidden = false;
+    cardsBtn.setAttribute("aria-pressed", "true");
+    cardsBtn.textContent = "🃏 Flashcards ✕";
+    showCard();
+    deck.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  cardsBtn.addEventListener("click", () => (deck.hidden ? openDeck() : closeDeck()));
 
   // in a hide mode, the first tap on a hidden side reveals it (instead of speaking)
   root.addEventListener("click", ev => {
@@ -1426,6 +1526,7 @@ function renderPhrases() {
   }
   practice.addEventListener("click", () => {
     if (running) { stop(); return; }
+    closeDeck();
     const list = groups.filter(g => !g.el.hidden).flatMap(g => g.cards);
     running = true;
     activeStop = stop;
@@ -2331,6 +2432,8 @@ function renderLesson(lesson) {
       sec.appendChild(renderPhrases());
     } else if (b.type === "alphabet") {
       sec.appendChild(renderAlphabet());
+    } else if (b.type === "alltag") {
+      sec.appendChild(renderPhrases({ groups: typeof ALLTAG !== "undefined" ? ALLTAG : null }));
     } else if (b.type === "patterns") {
       sec.appendChild(renderPatterns());
     } else if (b.type === "similar") {
