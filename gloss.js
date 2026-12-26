@@ -900,7 +900,16 @@ const GLOSS = {
   "öffnet": "opens|开门",
   "übe": "(I) practise|（我）练习",
   "über": "about; over|关于；在……上方",
-  "übung": "exercise|练习"
+  "übung": "exercise|练习",
+  "ihm": "(to) him, (to) it|（给）他、它",
+  "ihren": "her, their|她的、他们的",
+  "ihrem": "her, their|她的、他们的",
+  "unserem": "our|我们的",
+  "eure": "your (all)|你们的",
+  "euren": "your (all)|你们的",
+  "schirm": "umbrella|伞",
+  "deins": "yours|你的（东西）",
+  "benutzen": "use|使用"
 };
 
 const GLOSS_FIX = {
@@ -1168,5 +1177,12 @@ const GLOSS_FIX = {
   "Hallo, hier ist Anna.": {"hier": "here (on the phone: this is)|这里（电话里：我是）"},
   "Lass uns ein Foto machen!": {"uns": "us|我们"},
   "Lange nicht gesehen!": {"lange": "for a long time|很久"},
-  "Zu Fuß sind es zehn Minuten.": {"zu": "(zu Fuß: on foot)|（zu Fuß：步行）"}
+  "Zu Fuß sind es zehn Minuten.": {"zu": "(zu Fuß: on foot)|（zu Fuß：步行）"},
+  "Wo ist der Schlüssel? – Er liegt auf dem Tisch.": {"er": "it (der Schlüssel)|它（指钥匙）"},
+  "Sie kommt. Sie kommen. Kommen Sie?": {"sie#2": "they|他们"},
+  "Kommt ihr mit uns?": {"uns": "us|我们"},
+  "Wie ist Ihr Name?": {"ihr": "your (polite)|您的"},
+  "Ist das dein Schirm? – Ja, das ist meiner.": {"meiner": "mine|我的（东西）"},
+  "Unsere Kinder spielen mit euren.": {"euren": "yours (all)|你们的（东西）"},
+  "Mein Handy ist leer. Kann ich deins benutzen?": {"leer": "empty, dead (battery)|空的、没电"}
 };

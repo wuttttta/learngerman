@@ -353,25 +353,55 @@ const GRAMMAR = [
 
 
   /* ==================== PRONOUNS ==================== */
-  { sec: "pron", de: "Personalpronomen", en: "Personal pronouns", lvl: "similar",
-    deRule: "Pronouns change by case just like English <i>I / me</i>, only with one more form (Dativ). Three words for “you”: <b>du</b> (one friend), <b>ihr</b> (several friends), <b>Sie</b> (polite, always capitalized).",
-    enRule: "I / me, he / him, she / her, we / us, they / them. One <b>you</b> for everyone.",
-    table: { caption: "English → German pronouns (tap to hear)", head: ["English","Nominativ","Akkusativ","Dativ"], speakCol: "all",
-      rows: [
-        ["I · me · to me","ich","mich","mir"],
-        ["you (friend)","du","dich","dir"],
-        ["he · him","er","ihn","ihm"],
-        ["she · her","sie","sie","ihr"],
-        ["it","es","es","ihm"],
-        ["we · us","wir","uns","uns"],
-        ["you (friends)","ihr","euch","euch"],
-        ["they · them","sie","sie","ihnen"],
-        ["you (polite)","Sie","Sie","Ihnen"]
-      ]
-    },
+  { sec: "pron", de: "Personalpronomen", en: "Personal pronouns", zh: "人称代词", lvl: "similar",
+    deRule: "Personal pronouns change with the <b>case</b>, like English <i>I / me</i>, but with a third form for the Dativ (<i>mir</i> = to me). Three words for “you”: <b>du</b> (one person you know well), <b>ihr</b> (several of them), <b>Sie</b> (polite, one or more people, always capitalized). <b>er / sie / es</b> follow the noun's <b>grammatical gender</b>, also for things: <i>der Tisch → er</i>, <i>die Lampe → sie</i>, <i>das Buch → es</i>. When two pronouns meet, the Akkusativ comes first: <i>Ich gebe es ihm.</i>",
+    enRule: "Two forms only: <i>I / me, he / him, she / her, we / us, they / them</i>; “to me” needs the word <i>to</i>. One <b>you</b> for everyone. Every thing is <b>it</b>.",
+    deZh: "人称代词随<b>格</b>变化，和英语的 <i>I / me</i> 一样，但多一个第三格形式（<i>mir</i> = 给我）。“你”有三个词：<b>du</b>（熟悉的一个人）、<b>ihr</b>（熟悉的几个人）、<b>Sie</b>（礼貌称呼，一个或几个人都用，永远大写）。<b>er / sie / es</b> 跟着名词的<b>语法性别</b>走，指东西时也一样：<i>der Tisch → er</i>、<i>die Lampe → sie</i>、<i>das Buch → es</i>。两个代词在一起时，第四格在前：<i>Ich gebe es ihm.</i>",
+    enZh: "英语只有两种形式：<i>I / me、he / him、she / her、we / us、they / them</i>；“给我”要加 <i>to</i>。所有人都用一个 <b>you</b>。东西一律是 <b>it</b>。",
+    tables: [
+      { caption: "All personal pronouns (tap to hear)", head: ["English","Nominativ","Akkusativ","Dativ"], speakCol: [1,2,3],
+        rows: [
+          ["I · me · to me","ich","mich","mir"],
+          ["you (friend)","du","dich","dir"],
+          ["he · him","er","ihn","ihm"],
+          ["she · her","sie","sie","ihr"],
+          ["it","es","es","ihm"],
+          ["we · us","wir","uns","uns"],
+          ["you (friends)","ihr","euch","euch"],
+          ["they · them","sie","sie","ihnen"],
+          ["you (polite)","Sie","Sie","Ihnen"]
+        ],
+        zh: { "All personal pronouns (tap to hear)": "全部人称代词（点击发音）", "English": "英语", "Nominativ": "第一格（主语）", "Akkusativ": "第四格（直接宾语）", "Dativ": "第三格（间接宾语）",
+          "I · me · to me": "我", "you (friend)": "你", "he · him": "他", "she · her": "她", "it": "它", "we · us": "我们", "you (friends)": "你们", "they · them": "他们、她们、它们", "you (polite)": "您、您们" } },
+      { caption: "Things are er, sie or es", head: ["Noun","Pronoun","English"], speakCol: [0,1],
+        rows: [
+          ["der Tisch","er","it"],
+          ["die Lampe","sie","it"],
+          ["das Buch","es","it"],
+          ["das Mädchen","es","she"],
+          ["die Bücher","sie","they"]
+        ],
+        zh: { "Things are er, sie or es": "东西也分 er、sie、es", "Noun": "名词", "Pronoun": "代词", "she": "她（但德语用 es）", "they": "它们" } },
+      { caption: "Which case when", head: ["Case","When","Examples"], speakCol: 2,
+        rows: [
+          ["Nominativ","the subject: who does it","Ich komme. Er schläft."],
+          ["Akkusativ","the direct object; after für, ohne, gegen, durch, um","Ich sehe dich. Das ist für ihn."],
+          ["Dativ","who gets something; after mit, bei, zu, von, aus, nach, seit; after helfen, danken, gefallen, gehören","Ich gebe dir das Buch. Das gehört mir."]
+        ],
+        zh: { "Which case when": "什么时候用哪个格", "Case": "格", "When": "什么时候用", "Examples": "例子",
+          "the subject: who does it": "主语：做事的人",
+          "the direct object; after für, ohne, gegen, durch, um": "直接宾语；在 für、ohne、gegen、durch、um 后面",
+          "who gets something; after mit, bei, zu, von, aus, nach, seit; after helfen, danken, gefallen, gehören": "得到东西的人；在 mit、bei、zu、von、aus、nach、seit 后面；在 helfen、danken、gefallen、gehören 后面" } }
+    ],
     ex: [
-      ["Ich sehe ihn, und er gibt mir das Buch.","I see him, and he gives me the book."]
-    ] },
+      ["Ich sehe ihn, und er gibt mir das Buch.","I see him, and he gives me the book.",null,"我看见他，他把书给我。"],
+      ["Wo ist der Schlüssel? – Er liegt auf dem Tisch.","Where's the key? – It's on the table.","<i>der Schlüssel</i> is masculine, so “it” is <b>er</b>.","钥匙在哪儿？——在桌子上。","<i>der Schlüssel</i> 是阳性，所以“它”用 <b>er</b>。"],
+      ["Sie kommt. Sie kommen. Kommen Sie?","She's coming. They're coming. Are you coming?","At the start of a sentence all three are written <i>Sie</i>: the verb tells them apart (<i>kommt</i> = she, <i>kommen</i> = they or you).","她来。他们来。您来吗？","在句首三个词都写成 <i>Sie</i>：要靠动词区分（<i>kommt</i> = 她，<i>kommen</i> = 他们或您）。"],
+      ["Kommt ihr mit uns?","Are you coming with us?","<i>mit</i> takes the Dativ: <i>uns</i>.","你们和我们一起去吗？","<i>mit</i> 后面用第三格：<i>uns</i>。"],
+      ["Hilfst du mir?","Will you help me?","<i>helfen</i> takes the Dativ: <i>mir</i>, not <i>mich</i>.","你帮我吗？","<i>helfen</i> 要求第三格：用 <i>mir</i>，不用 <i>mich</i>。"],
+      ["Ich gebe es ihm.","I give it to him.","Two pronouns: Akkusativ first (<i>es</i>), then Dativ (<i>ihm</i>). With two nouns it is the other way round: <i>Ich gebe dem Mann das Buch.</i>","我把它给他。","两个代词：第四格在前（<i>es</i>），第三格在后（<i>ihm</i>）。两个名词时正好相反：<i>Ich gebe dem Mann das Buch.</i>"]
+    ],
+    trap: ["Die Lampe ist kaputt. Es ist alt.","Die Lampe ist kaputt. Sie ist alt."] },
 
   { sec: "pron", de: "du oder Sie", en: "Informal or polite “you”", zh: "du 还是 Sie", lvl: "different",
     deRule: "<b>du</b> for friends, family, children, animals and often among young people and colleagues. <b>Sie</b> (always capital, verb like “they”) for adults you don't know, in shops, offices and at formal work. When unsure, start with <b>Sie</b>; the older or more senior person offers <i>du</i>.",
@@ -385,12 +415,78 @@ const GRAMMAR = [
     ],
     trap: ["Können du mir helfen?","Kannst du mir helfen?"] },
 
-  { sec: "pron", de: "Possessivartikel", en: "Possessives", lvl: "similar",
-    deRule: "<b>mein, dein, sein, ihr, unser, euer, ihr, Ihr</b> = my, your, his, her, our, your, their, your (polite). They take the same endings as <i>ein</i>: <i>mein</i> Bruder, <i>meine</i> Schwester.",
-    enRule: "<b>my, your, his, her, its, our, their</b>, which never change.",
+  { sec: "pron", de: "Possessivartikel", en: "Possessives: my, your, his…", zh: "物主冠词：我的、你的、他的……", lvl: "similar",
+    deRule: "Every personal pronoun has a possessive: <b>ich → mein, du → dein, er → sein, sie → ihr, es → sein, wir → unser, ihr → euer, sie → ihr, Sie → Ihr</b>. Two things decide the form. <b>The owner</b> picks the word: <i>sein</i> for a masculine or neuter owner, <i>ihr</i> for a feminine owner or several owners. <b>The thing owned</b> picks the ending, exactly as with <i>ein</i>: <i>mein Bruder, meine Schwester, mein Kind, meine Eltern</i>.",
+    enRule: "<b>my, your, his, her, its, our, their</b>: only the owner picks the word, and it never changes, whatever noun follows.",
+    deZh: "每个人称代词都有对应的物主冠词：<b>ich → mein、du → dein、er → sein、sie → ihr、es → sein、wir → unser、ihr → euer、sie → ihr、Sie → Ihr</b>。形式由两件事决定。<b>拥有者</b>决定用哪个词：拥有者是阳性或中性用 <i>sein</i>，是阴性或复数用 <i>ihr</i>。<b>被拥有的东西</b>决定词尾，和 <i>ein</i> 完全一样：<i>mein Bruder、meine Schwester、mein Kind、meine Eltern</i>。",
+    enZh: "<b>my、your、his、her、its、our、their</b>：只由拥有者决定用哪个词，后面不管跟什么名词都不变。",
+    table: { caption: "Who owns it → which word", head: ["Owner","Possessive","English","Example"], speakCol: [0,1,3],
+      rows: [
+        ["ich","mein","my","mein Buch"],
+        ["du","dein","your","dein Handy"],
+        ["er","sein","his","sein Auto"],
+        ["sie","ihr","her","ihr Fahrrad"],
+        ["es","sein","its","sein Spielzeug"],
+        ["wir","unser","our","unser Haus"],
+        ["ihr","euer","your (several)","euer Zimmer"],
+        ["sie","ihr","their","ihr Garten"],
+        ["Sie","Ihr","your (polite)","Ihr Pass"]
+      ],
+      zh: { "Who owns it → which word": "谁拥有 → 用哪个词", "Owner": "拥有者", "Possessive": "物主冠词", "English": "英语", "Example": "例子",
+        "my": "我的", "your": "你的", "his": "他的", "her": "她的", "its": "它的", "our": "我们的", "your (several)": "你们的", "their": "他们的", "your (polite)": "您的" } },
     ex: [
-      ["Das ist mein Bruder und das ist meine Schwester.","That's my brother and that's my sister.","mein + feminine noun → meine, just as ein → eine."]
-    ] },
+      ["Das ist mein Bruder und das ist meine Schwester.","That's my brother and that's my sister.","mein + feminine noun → meine, just as ein → eine.","这是我哥哥，这是我姐姐。","mein + 阴性名词 → meine，就像 ein → eine。"],
+      ["Peter sucht seinen Schlüssel.","Peter is looking for his key.","The owner, Peter, picks <i>sein</i>; <i>der Schlüssel</i> as the object (Akkusativ) adds <i>-en</i>.","彼得在找他的钥匙。","拥有者彼得决定用 <i>sein</i>；<i>der Schlüssel</i> 作宾语（第四格），加 <i>-en</i>。"],
+      ["Anna sucht ihren Schlüssel.","Anna is looking for her key.","The owner, Anna, picks <i>ihr</i>; the ending still comes from <i>der Schlüssel</i>: <i>ihren</i>.","安娜在找她的钥匙。","拥有者安娜决定用 <i>ihr</i>；词尾仍然由 <i>der Schlüssel</i> 决定：<i>ihren</i>。"],
+      ["Die Kinder spielen mit ihrem Hund.","The children are playing with their dog.","Several owners → <i>ihr</i>; <i>mit</i> + Dativ, <i>der Hund</i>: <i>ihrem</i>.","孩子们在和他们的狗玩。","几个拥有者 → <i>ihr</i>；<i>mit</i> + 第三格，<i>der Hund</i>：<i>ihrem</i>。"],
+      ["Wie ist Ihr Name?","What's your name?","Polite <b>Ihr</b> is capitalized, like <b>Sie</b>.","您叫什么名字？","礼貌的 <b>Ihr</b> 和 <b>Sie</b> 一样要大写。"]
+    ],
+    trap: ["Das ist mein Schwester.","Das ist meine Schwester."] },
+
+  { sec: "pron", de: "Possessivartikel: Endungen", en: "Possessive endings", zh: "物主冠词的词尾", lvl: "different",
+    deRule: "The endings are the same as for <i>ein</i> and <i>kein</i>, and the plural takes the endings of <i>die</i>. Learn the endings of <i>mein</i> and you know them all: <i>dein, sein, ihr, unser, euer, Ihr</i> follow the same pattern. No ending in three places: masculine Nominativ, neuter Nominativ and Akkusativ. <b>euer</b> drops its middle e when it gets an ending: <i>eure, euren, eurem</i>.",
+    enRule: "No endings at all: <i>my father, my mother, my children</i>, in every position in the sentence.",
+    deZh: "词尾和 <i>ein</i>、<i>kein</i> 一样，复数用 <i>die</i> 的词尾。记住 <i>mein</i> 的词尾就全会了：<i>dein、sein、ihr、unser、euer、Ihr</i> 都按同样的规律变化。有三个地方没有词尾：阳性第一格、中性第一格和第四格。<b>euer</b> 加词尾时去掉中间的 e：<i>eure、euren、eurem</i>。",
+    enZh: "完全没有词尾：<i>my father、my mother、my children</i>，在句子的任何位置都一样。",
+    table: { caption: "mein in every case", head: ["","der (masculine)","die (feminine)","das (neuter)","die (plural)"], speakCol: [1,2,3,4],
+      rows: [
+        ["Nominativ","mein Vater","meine Mutter","mein Kind","meine Eltern"],
+        ["Akkusativ","meinen Vater","meine Mutter","mein Kind","meine Eltern"],
+        ["Dativ","meinem Vater","meiner Mutter","meinem Kind","meinen Eltern"],
+        ["Genitiv","meines Vaters","meiner Mutter","meines Kindes","meiner Eltern"]
+      ],
+      zh: { "mein in every case": "mein 在各个格中的形式", "der (masculine)": "der（阳性）", "die (feminine)": "die（阴性）", "das (neuter)": "das（中性）", "die (plural)": "die（复数）",
+        "Nominativ": "第一格（主语）", "Akkusativ": "第四格（直接宾语）", "Dativ": "第三格（间接宾语）", "Genitiv": "第二格（所属）" } },
+    ex: [
+      ["Ich wohne bei meinen Eltern.","I live with my parents.","<i>bei</i> + Dativ plural: <i>meinen</i>.","我和父母住在一起。","<i>bei</i> + 第三格复数：<i>meinen</i>。"],
+      ["Wir fahren mit unserem Auto.","We're going in our car.","<i>mit</i> + Dativ, <i>das Auto</i>: <i>unserem</i>.","我们开我们的车去。","<i>mit</i> + 第三格，<i>das Auto</i>：<i>unserem</i>。"],
+      ["Ist das eure Wohnung?","Is that your flat?","<i>euer</i> + e → <b>eure</b>: the middle e drops.","这是你们的公寓吗？","<i>euer</i> + e → <b>eure</b>：中间的 e 去掉。"],
+      ["Das ist das Auto meiner Schwester.","That's my sister's car.","Genitiv, <i>die Schwester</i>: <i>meiner</i>. In speech people often say <i>von meiner Schwester</i>.","这是我姐姐的车。","第二格，<i>die Schwester</i>：<i>meiner</i>。口语里常说 <i>von meiner Schwester</i>。"]
+    ],
+    trap: ["Ich helfe mein Bruder.","Ich helfe meinem Bruder."] },
+
+  { sec: "pron", de: "Possessivpronomen: meiner, meins", en: "mine, yours, his…", zh: "物主代词：我的（东西）", lvl: "different",
+    deRule: "Without a noun after it (“mine”, “yours”), the possessive takes the full endings of <i>der, die, das</i>, also where <i>mein</i> has none: <b>meiner</b> (der), <b>meine</b> (die), <b>meins</b> (das), <b>meine</b> (plural). The ending still shows the gender of the thing it stands for.",
+    enRule: "A separate set of words: <b>mine, yours, his, hers, ours, theirs</b>, the same whatever the thing is.",
+    deZh: "后面不跟名词时（“我的”“你的”），物主代词要用 <i>der、die、das</i> 的完整词尾，连 <i>mein</i> 本来没有词尾的地方也要加：<b>meiner</b>（der）、<b>meine</b>（die）、<b>meins</b>（das）、<b>meine</b>（复数）。词尾仍然表示它所代替的东西的性别。",
+    enZh: "英语有另一套词：<b>mine、yours、his、hers、ours、theirs</b>，不管指什么东西都一样。",
+    table: { caption: "mine, yours… without a noun (Nominativ)", head: ["English","der","die","das","plural"], speakCol: [1,2,3,4],
+      rows: [
+        ["mine","meiner","meine","meins","meine"],
+        ["yours (du)","deiner","deine","deins","deine"],
+        ["his","seiner","seine","seins","seine"],
+        ["hers · theirs","ihrer","ihre","ihres","ihre"],
+        ["ours","unserer","unsere","unseres","unsere"],
+        ["yours (ihr)","eurer","eure","eures","eure"]
+      ],
+      zh: { "mine, yours… without a noun (Nominativ)": "后面不跟名词的“我的、你的……”（第一格）", "English": "英语", "plural": "复数",
+        "mine": "我的", "yours (du)": "你的", "his": "他的", "hers · theirs": "她的、他们的", "ours": "我们的", "yours (ihr)": "你们的" } },
+    ex: [
+      ["Ist das dein Schirm? – Ja, das ist meiner.","Is that your umbrella? – Yes, it's mine.","<i>der Schirm</i> → <b>meiner</b>.","这是你的伞吗？——是的，是我的。","<i>der Schirm</i> → <b>meiner</b>。"],
+      ["Mein Handy ist leer. Kann ich deins benutzen?","My phone is dead. Can I use yours?","<i>das Handy</i> → <b>deins</b>.","我的手机没电了。我能用你的吗？","<i>das Handy</i> → <b>deins</b>。"],
+      ["Unsere Kinder spielen mit euren.","Our children are playing with yours.","Dativ plural: <b>euren</b>.","我们的孩子在和你们的孩子玩。","第三格复数：<b>euren</b>。"]
+    ],
+    trap: ["Das Buch? Das ist mein.","Das Buch? Das ist meins."] },
 
   { sec: "pron", de: "Reflexivpronomen", en: "myself, yourself…", zh: "反身代词", lvl: "similar",
     deRule: "<b>mich, dich, sich, uns, euch, sich</b> (Akkusativ) and <b>mir, dir, sich, uns, euch, sich</b> (Dativ). The Dativ form is used when there is another object: <i>Ich wasche <b>mich</b></i> but <i>Ich wasche <b>mir</b> die Hände</i>. <b>sich</b> covers him-, her-, it-, themselves and the polite Sie.",

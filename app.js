@@ -494,7 +494,7 @@ const LESSONS = [
     id: "grammatik",
     title: "Grammatik ↔ English",
     nav: "⑧ Grammar vs English",
-    intro: "The whole of German grammar, from A1 to C1, mapped onto the English you already know: 96 topics in 9 sections (nouns and their genders, pronouns, tenses, verbs, adjectives, prepositions, word order, linking sentences, numbers and particles). Each topic puts the German rule next to the English one and says whether they're the same, similar or different. Below each are example pairs to tap and hear, the typical mistake English speakers make, and a link to the full lesson where there is one.",
+    intro: "The whole of German grammar, from A1 to C1, mapped onto the English you already know: 98 topics in 9 sections (nouns and their genders, pronouns, tenses, verbs, adjectives, prepositions, word order, linking sentences, numbers and particles). Each topic puts the German rule next to the English one and says whether they're the same, similar or different. Below each are example pairs to tap and hear, the typical mistake English speakers make, and a link to the full lesson where there is one.",
     blocks: [ { type: "grammar" } ]
   },
 
